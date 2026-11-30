@@ -8,6 +8,7 @@ import { writeText } from '@tauri-apps/plugin-clipboard-manager'
 import { open } from '@tauri-apps/plugin-shell'
 import { exit } from '@tauri-apps/plugin-process'
 import { I18nUtils, RemoteManagement, Utils } from "easytier-frontend-lib"
+import ConfigSimple from '~/components/ConfigSimple.vue'
 import type { MenuItem } from 'primevue/menuitem'
 import { useTray } from '~/composables/tray'
 import {
@@ -301,6 +302,22 @@ function reportManagementWarning(outcome: OperationOutcome) {
 const remoteClient = computed(() => new GUIRemoteClient());
 const instanceId = ref<string | undefined>(undefined);
 const clientRunning = ref(false);
+// The guided form leads; only the user opening the full page or its 高级设置
+// link leaves it. A restored instance id must not switch the page by itself.
+const useSimpleForm = ref(true);
+// A created network keeps the guided card on screen so it can report whether a
+// peer has joined and hand out the invite; only 查看详情 leaves for the full page.
+function onHomeCreated(createdInstanceId: string) {
+  instanceId.value = createdInstanceId;
+}
+
+function onHomeError(message: string) {
+  toast.add({ severity: 'error', summary: t('error'), detail: message, life: 10000 });
+}
+
+function openAdvanced() {
+  useSimpleForm.value = false;
+}
 
 async function handleMobileVpnTileAction(action: 'start' | 'stop') {
   try {
@@ -590,7 +607,9 @@ const configServerConnectionStatus = computed(() => {
 
     <Menu ref="log_menu" :model="log_menu_items_popup" :popup="true" />
 
-    <RemoteManagement v-if="clientRunning" class="flex-1 overflow-y-auto" :api="remoteClient"
+    <ConfigSimple v-if="clientRunning && useSimpleForm" :api="remoteClient"
+      @created="onHomeCreated" @advanced="openAdvanced" @details="openAdvanced" @error="onHomeError" />
+    <RemoteManagement v-else-if="clientRunning" class="flex-1 overflow-y-auto" :api="remoteClient"
       :pause-auto-refresh="isModeSaving" v-model:instance-id="instanceId" />
     <div v-else class="empty-state flex-1 flex flex-col items-center py-12">
       <i class="pi pi-server text-5xl text-secondary mb-4 opacity-50"></i>

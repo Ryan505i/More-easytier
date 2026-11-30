@@ -13,6 +13,9 @@ const props = defineProps<{
     api: Api.RemoteClient;
     newConfigGenerator?: () => NetworkTypes.NetworkConfig;
     pauseAutoRefresh?: boolean;
+    /// Hide the network picker and its create/edit buttons, for a caller
+    /// (the guided home view) that chooses the instance itself.
+    hideNetworkHeader?: boolean;
 }>();
 
 const instanceId = defineModel('instanceId', {
@@ -264,6 +267,27 @@ const cancelEditNetwork = () => {
     isEditingNetwork.value = false;
 }
 
+/**
+ * Deletes the network by instance id, for callers that list instances outside
+ * the picker (the guided home view). Deleting the selected one leaves the
+ * picker empty, as the in-page delete does.
+ */
+const deleteNetworkById = async (targetInstanceId: string) => {
+    await props.api.delete_network(targetInstanceId);
+    if (instanceId.value === targetInstanceId) {
+        instanceId.value = undefined;
+        currentNetworkConfig.value = undefined;
+        curNetworkInfo.value = null;
+    }
+    await loadNetworkInstanceIds();
+    emits('update');
+}
+
+defineExpose({
+    newNetwork,
+    deleteNetworkById,
+})
+
 const editNetwork = async () => {
     if (!instanceId.value) {
         toast.add({ severity: 'error', summary: 'Error', detail: 'No network instance selected', life: 2000 });
@@ -471,7 +495,7 @@ onUnmounted(() => {
         <ConfirmPopup></ConfirmPopup>
 
         <!-- 网络选择和操作按钮始终在同一行 -->
-        <div class="network-header mb-3">
+        <div v-show="!hideNetworkHeader" class="network-header mb-3">
             <div class="flex flex-row justify-between items-center gap-2" style="align-items: center;">
                 <!-- 网络选择 -->
                 <div class="flex-1 min-w-0">

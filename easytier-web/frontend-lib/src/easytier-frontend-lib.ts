@@ -72,3 +72,4 @@ const EasytierFrontendLib: { install: (app: App, options?: FrontendLibOptions) =
 export default EasytierFrontendLib;
 
 export { Config, ConfigEditDialog, RemoteManagement, Status, UrlListInput, I18nUtils, NetworkTypes, Api, Utils };
+export * from './modules/statusDisplay';

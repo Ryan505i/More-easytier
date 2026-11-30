@@ -66,6 +66,32 @@ vpn_portal_client_groups: ACL Groups
 vpn_portal_client_groups_placeholder: Select ACL groups
 vpn_portal_remove_client: "Delete device"
 dev_name: TUN interface name
+home:
+  hint_invite: Send the two lines below to a friend; pasting them joins this network.
+  hint_nat_symmetric: This side is symmetric, so peers behind cone or open networks connect directly.
+  hint_nat_unknown: Detecting your network type; a few seconds to go.
+  hint_punching: A peer joined; trying a direct link.
+  tab_create: Create a network
+  tab_join: Join a friend's network
+  create_hint: Pick a network name and password, then send them to your friend.
+  join_hint: Paste what your friend sent, or type the same name and password.
+  invite_placeholder: Paste the invite your friend sent you
+  invite_manual: Or fill them in by hand
+  invite_parsed: "Recognised, joining: {name}"
+  invite_parse_failed: Could not find a network name and password; check the text or fill them in by hand.
+  submit_create: Create network
+  submit_join: Join network
+  submitting: Working…
+  connected: Connected
+  virtual_ip: Virtual IP
+  waiting_peer: Waiting for a friend to join…
+  peers_joined: '{count} friend(s) joined'
+  copy_invite: Copy invite
+  copied: Copied
+  details: Details
+  failed: "Failed: {error}"
+  invite_network_name: Network name
+  invite_network_secret: Network secret
 advanced_settings: Advanced Settings
 basic_settings: Basic Settings
 listener_urls: Listener URLs

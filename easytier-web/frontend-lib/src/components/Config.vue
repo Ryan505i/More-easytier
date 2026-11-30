@@ -30,6 +30,9 @@ const props = defineProps<{
   hideSecureMode?: boolean
   /// Central members save their clients through the configuration owner.
   editVpnPortalClients?: boolean
+  /// `simple` shows only what a first network needs (name and secret) and
+  /// leaves discover the rest to the advanced page; `full` is every field.
+  mode?: 'simple' | 'full'
 }>()
 
 defineEmits(['runNetwork'])
@@ -105,6 +108,9 @@ function searchInetSuggestions(e: { query: string }) {
 }
 
 const exitNodesSuggestions = ref([''])
+
+/** Simple mode starts with name and secret only; this link uncovers the rest. */
+const simpleShowAdvanced = ref(false)
 
 function searchExitNodesSuggestions(e: { query: string }) {
   const ret = []
@@ -313,7 +319,24 @@ function removeVpnPortalClient(index: number) {
                 </div>
               </div>
 
-              <div class="flex flex-row gap-x-9 flex-wrap">
+              <div v-if="mode === 'simple'" class="flex flex-col gap-y-6">
+                <div class="flex flex-col gap-y-2">
+                  <label for="network_name">{{ t('network_name') }}</label>
+                  <InputText id="network_name" v-model="curNetwork.network_name" />
+                </div>
+                <div class="flex flex-col gap-y-2">
+                  <label for="network_secret">{{ t('network_secret') }}</label>
+                  <Password id="network_secret" v-model="curNetwork.network_secret" toggleMask :feedback="false"
+                    fluid />
+                  <button type="button" class="self-start text-sm underline cursor-pointer bg-transparent border-none p-0"
+                    @click="simpleShowAdvanced = !simpleShowAdvanced">
+                    {{ simpleShowAdvanced ? t('hide') : t('advanced_settings') }}
+                    <i class="pi" :class="simpleShowAdvanced ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div v-else class="flex flex-row gap-x-9 flex-wrap">
                 <div class="flex flex-col gap-2 basis-5/12 grow">
                   <label for="network_name">{{ t('network_name') }}</label>
                   <InputText id="network_name" v-model="curNetwork.network_name" aria-describedby="network_name-help" />
@@ -350,7 +373,7 @@ function removeVpnPortalClient(index: number) {
                 </div>
               </div>
 
-              <div class="flex flex-row gap-x-9 flex-wrap">
+              <div v-if="mode !== 'simple'" class="flex flex-row gap-x-9 flex-wrap">
                 <div class="flex flex-col gap-2 basis-5/12 grow">
                   <div class="flex items-center">
                     <label for="initial_nodes">{{ t('initial_nodes') }}</label>
@@ -366,6 +389,7 @@ function removeVpnPortalClient(index: number) {
             </div>
           </Panel>
 
+          <template v-if="mode !== 'simple' || simpleShowAdvanced">
           <Divider />
 
           <Panel :header="t('advanced_settings')" toggleable collapsed>
@@ -669,9 +693,12 @@ function removeVpnPortalClient(index: number) {
                 @click="curNetwork.acl = { acl_v1: { chains: [], group: { declares: [], members: [] } } }" />
             </div>
           </Panel>
+          </template>
 
           <div class="flex pt-6 justify-center">
-            <Button :label="actionLabel || t('run_network')" icon="pi pi-arrow-right" icon-pos="right" :disabled="configInvalid || credentialInvalid"
+            <Button :label="actionLabel || t('run_network')"
+              icon="pi pi-arrow-right" icon-pos="right" :disabled="configInvalid || credentialInvalid"
+              :class="mode === 'simple' ? 'w-full' : ''" :size="mode === 'simple' ? 'large' : undefined"
               @click="$emit('runNetwork', curNetwork)" />
           </div>
         </div>
