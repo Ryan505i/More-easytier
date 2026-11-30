@@ -7,6 +7,8 @@ use crate::tunnel::Tunnel;
 mod peer_adapters;
 pub(crate) mod policy;
 pub mod port_mapping;
+pub mod candidates;
+pub mod long_code;
 pub(crate) mod tcp;
 pub(crate) mod udp;
 

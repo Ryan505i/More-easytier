@@ -4,7 +4,7 @@ use std::{
     collections::{BTreeMap, HashMap},
     ffi::OsString,
     future::Future,
-    net::{IpAddr, SocketAddr},
+    net::{IpAddr, Ipv4Addr, SocketAddr, SocketAddrV4},
     path::PathBuf,
     pin::Pin,
     str::FromStr,
@@ -20,6 +20,7 @@ use cidr::Ipv4Inet;
 use clap::{ArgAction, Args, CommandFactory, Parser, Subcommand, builder::BoolishValueParser};
 use dashmap::DashMap;
 use easytier::ShellType;
+use easytier_core::connectivity::hole_punch::long_code::LongCode;
 use easytier_core::connectivity::stun::StunInfoProvider as _;
 use humansize::format_size;
 use rust_i18n::t;
@@ -160,8 +161,47 @@ enum SubCommand {
     Logger(LoggerArgs),
     #[command(about = "manage temporary credentials")]
     Credential(CredentialArgs),
+    #[command(about = "print or read an out-of-band long code")]
+    LongCode(LongCodeArgs),
     #[command(about = t!("core_clap.generate_completions").to_string())]
     GenAutocomplete { shell: ShellType },
+}
+
+#[derive(Args, Debug)]
+struct LongCodeArgs {
+    #[command(subcommand)]
+    sub_command: LongCodeSubCommand,
+}
+
+#[derive(Subcommand, Debug)]
+enum LongCodeSubCommand {
+    /// Print a long code for a peer to type in; nothing is sent anywhere
+    Show {
+        #[arg(long, help = "network secret both peers share")]
+        secret: String,
+        #[arg(
+            long,
+            help = "public IPv4 this device is reachable at, as shown on the status page"
+        )]
+        public_ip: Ipv4Addr,
+        #[arg(long, default_value = "11010", help = "port a peer should send to")]
+        port: u16,
+        #[arg(long, help = "private IPv4 on the same LAN, if the peer shares it")]
+        private_ip: Option<Ipv4Addr>,
+        #[arg(
+            long,
+            default_value = "90",
+            help = "seconds from now until a peer should start sending"
+        )]
+        delay: i64,
+    },
+    /// Read a code a peer sent, describing it without acting on it
+    Parse {
+        #[arg(help = "the code, dashes and spaces optional")]
+        code: String,
+        #[arg(long, help = "network secret both peers share")]
+        secret: String,
+    },
 }
 
 #[derive(clap::ValueEnum, Debug, Clone, PartialEq)]
@@ -3874,12 +3914,62 @@ fn optional_column_targets(
         .collect()
 }
 
+/// Make a long code for a peer, or read one they already made.
+///
+/// Local by design: the point is that it works when no signaller is
+/// reachable, so it never builds an RPC client.
+fn handle_long_code(args: &LongCodeArgs) -> Result<(), Error> {
+    match &args.sub_command {
+        LongCodeSubCommand::Show {
+            secret,
+            public_ip,
+            port,
+            private_ip,
+            delay,
+        } => {
+            let punch_at_ms = unix_millis() + delay * 1000;
+            let private_addr = private_ip.map(|ip| SocketAddrV4::new(ip, *port));
+            let code = LongCode::new(
+                SocketAddrV4::new(*public_ip, *port),
+                private_addr,
+                punch_at_ms,
+            );
+            println!("{}", code.to_text(secret.as_bytes()));
+            Ok(())
+        }
+        LongCodeSubCommand::Parse { code, secret } => {
+            let parsed = LongCode::from_text(code, secret.as_bytes(), unix_millis())?;
+
+            println!("{}", parsed.public_addr);
+            if let Some(private) = parsed.private_addr {
+                println!("{private}");
+            }
+            Ok(())
+        }
+    }
+}
+
+fn unix_millis() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_millis() as i64)
+        .unwrap_or_default()
+}
+
 #[tokio::main]
 #[tracing::instrument]
 async fn main() -> Result<(), Error> {
     let locale = sys_locale::get_locale().unwrap_or_else(|| String::from("en-US"));
     rust_i18n::set_locale(&locale);
     let cli = Cli::parse();
+
+    // Long codes are made and read on this device alone audit: neither direction may
+    // wait on an RPC portal, which is exactly what is missing when someone needs
+    // a code to get their first peer link.
+    if let SubCommand::LongCode(args) = &cli.sub_command {
+        handle_long_code(args)?;
+        return Ok(());
+    }
 
     let client = runtime_rpc_client(
         format!("tcp://{}:{}", cli.rpc_portal.ip(), cli.rpc_portal.port())
@@ -4254,6 +4344,11 @@ async fn main() -> Result<(), Error> {
                 handler.handle_credential_peers().await?;
             }
         },
+        SubCommand::LongCode(_) => {
+            // Handled before the RPC client is built; reaching here would mean
+            // that branch was removed without this arm following it.
+            unreachable!("long code runs before the RPC portal is opened")
+        }
         SubCommand::GenAutocomplete { shell } => {
             let mut cmd = Cli::command();
             if let Some(shell) = shell.to_shell() {
