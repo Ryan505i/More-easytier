@@ -42,14 +42,35 @@ impl UdpSymPunchLock {
     }
 }
 
+/// The STUN facts a blacklist entry was decided from.
+///
+/// An entry says "this peer does not agree with us", but it can also be stale
+/// for the opposite reason: our own NAT mapping or interface address changed
+/// while the entry was live. The punch is cheap, so it reconsiders every entry
+/// as soon as these facts move.
+type BlacklistFingerprint = (i32, Vec<String>, u32, u32);
+
+fn blacklist_fingerprint(stun: &crate::proto::common::StunInfo) -> BlacklistFingerprint {
+    (
+        stun.udp_nat_type,
+        stun.public_ip.clone(),
+        stun.min_port,
+        stun.max_port,
+    )
+}
+
 struct UdpHolePunchBlacklist {
     items: DashMap<PeerId, Instant>,
+    /// The fingerprint the entries were written under, `None` before the first
+    /// STUN result arrives.
+    fingerprint: std::sync::Mutex<Option<BlacklistFingerprint>>,
 }
 
 impl UdpHolePunchBlacklist {
     fn new() -> Self {
         Self {
             items: DashMap::new(),
+            fingerprint: std::sync::Mutex::new(None),
         }
     }
 
@@ -70,6 +91,26 @@ impl UdpHolePunchBlacklist {
 
     fn insert(&self, peer_id: PeerId) {
         self.items.insert(peer_id, Instant::now());
+    }
+
+    /// An entry says "this pair could not punch", but the pair is not the same
+    /// pair after the node moves to another Wi-Fi or the carrier reassigns the
+    /// CGNAT address. Reconsider every entry as soon as the STUN facts that
+    /// decide a punch move, rather than making the phone wait out the timeout.
+    ///
+    /// The first STUN result of a process is not a move: it only gives later
+    /// results something to compare against.
+    fn refresh_network(&self, stun: &crate::proto::common::StunInfo) {
+        let current = blacklist_fingerprint(stun);
+        let mut seen = match self.fingerprint.lock() {
+            Ok(guard) => guard,
+            Err(poisoned) => poisoned.into_inner(),
+        };
+
+        if seen.as_ref().is_some_and(|previous| *previous != current) {
+            self.items.clear();
+        }
+        *seen = Some(current);
     }
 
     fn cleanup(&self) {
@@ -397,7 +438,12 @@ where
 
     async fn collect_peers_need_task(&self) -> Vec<Self::CollectPeerItem> {
         let data = &self.0;
-        let my_nat_type = data.stun.get_stun_info().udp_nat_type;
+        let stun_info = data.stun.get_stun_info();
+        // A blacklisted pair stays blacklisted only while the network it failed
+        // in does; re-entering the same network with corrected facts is a new
+        // attempt, not a repeat of the old failure.
+        data.blacklist.refresh_network(&stun_info);
+        let my_nat_type = stun_info.udp_nat_type;
         let my_nat_type: UdpNatType = NatType::try_from(my_nat_type)
             .unwrap_or(NatType::Unknown)
             .into();
@@ -514,7 +560,8 @@ where
 
 #[cfg(test)]
 mod tests {
-    use super::UdpSymPunchLock;
+    use super::{UdpHolePunchBlacklist, UdpSymPunchLock};
+    use crate::proto::common::{NatType, StunInfo};
 
     #[test]
     fn symmetric_punch_locks_are_scoped_per_instance() {
@@ -526,4 +573,40 @@ mod tests {
         assert!(first_clone.try_lock().is_err());
         assert!(second.try_lock().is_ok());
     }
+
+    fn stun(nat_type: NatType, public_ip: &str) -> StunInfo {
+        StunInfo {
+            udp_nat_type: nat_type as i32,
+            tcp_nat_type: NatType::Unknown as i32,
+            last_update_time: 0,
+            public_ip: vec![public_ip.to_owned()],
+            min_port: 1000,
+            max_port: 2000,
+        }
+    }
+
+    #[test]
+    fn blacklist_survives_identical_stun_results() {
+        let blacklist = UdpHolePunchBlacklist::new();
+        blacklist.insert(1);
+
+        blacklist.refresh_network(&stun(NatType::FullCone, "1.2.3.4"));
+        blacklist.refresh_network(&stun(NatType::FullCone, "1.2.3.4"));
+
+        assert!(blacklist.contains(1));
+    }
+
+    #[test]
+    fn blacklist_is_dropped_when_the_public_ip_moves() {
+        let blacklist = UdpHolePunchBlacklist::new();
+        blacklist.refresh_network(&stun(NatType::FullCone, "1.2.3.4"));
+        blacklist.insert(1);
+
+        // Another Wi-Fi, another uplink: judging the pair by the old entry would
+        // hide a punch that may now work.
+        blacklist.refresh_network(&stun(NatType::FullCone, "5.6.7.8"));
+
+        assert!(!blacklist.contains(1));
+    }
 }
+

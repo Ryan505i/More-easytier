@@ -164,7 +164,7 @@ mod tests {
     }
 
     #[test]
-    fn filters_candidates_by_udp_nat_method() {
+    fn filters_candidates_only_by_my_nat_ability() {
         let tasks = collect(
             1,
             NatType::PortRestricted,
@@ -175,9 +175,12 @@ mod tests {
             ],
         );
 
-        assert_eq!(tasks.len(), 1);
-        assert_eq!(tasks[0].dst_peer_id, 3);
-        assert_eq!(tasks[0].dst_nat_type, NatType::PortRestricted.into());
+        // Cone here, so SymToCone applies to the symmetric peer and ConeToCone
+        // to the port-restricted one: both are attempted, none needs remote side.
+        assert_eq!(tasks.len(), 2);
+        let by_id = |id| tasks.iter().find(|t| t.dst_peer_id == id).unwrap();
+        assert_eq!(by_id(2).dst_nat_type, NatType::Symmetric.into());
+        assert_eq!(by_id(3).dst_nat_type, NatType::PortRestricted.into());
     }
 
     #[test]
