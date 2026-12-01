@@ -67,24 +67,11 @@ vpn_portal_client_groups_placeholder: 选择 ACL 组
 vpn_portal_remove_client: "删除设备"
 dev_name: TUN接口名称
 home:
-  hint_invite: 把下面两行发给朋友，他在新版本里粘贴就能加入。
-  hint_nat_symmetric: 你这一侧是对称型网络，对方也需要是锥形或开放型才能直接连上。
-  hint_nat_unknown: 正在探测你的网络类型，稍等几秒。
-  hint_punching: 已有朋友加入，正在尝试直接连接。
-  tab_create: 创建新网络
-  tab_join: 加入朋友的网络
   create_hint: 起一个网络名和密码，然后把它们发给朋友。
-  join_hint: 粘贴朋友发来的内容，或者手动填一样的名字和密码。
-  invite_placeholder: 把朋友发给你的内容粘贴到这里
-  invite_manual: 或者手动填写
-  invite_parsed: 已识别，将加入：{name}
-  invite_parse_failed: 没认出网络名称和密码，请检查内容，或手动填写。
   submit_create: 创建网络
-  submit_join: 加入网络
   submitting: 处理中…
   connected: 已连接
   virtual_ip: 虚拟 IP
-  waiting_peer: 等待朋友加入…
   peers_joined: 已有 {count} 个朋友加入
   copy_invite: 复制邀请信息
   copied: 已复制
@@ -92,6 +79,14 @@ home:
   failed: 失败了：{error}
   invite_network_name: 网络名称
   invite_network_secret: 网络密码
+  invite_own_addr: 本机地址
+  peer_addr_label: 对方地址（可选）
+  peer_addr_placeholder: 例如 203.0.113.7:11010
+  peer_addr_hint: 填对方的公网地址，两台就能直接连上；不知道就先留空，把本机地址发给对方。
+  not_connected: 还没有连上任何朋友
+  own_addr_label: 本机地址（发给朋友）
+  own_addr_unknown: 正在探测公网地址，几秒后出现在这里
+  how_to_connect: 把本机地址发给朋友，让 ta 填进「对方地址」；或者把 ta 的地址填到上面，再点重新连接。
 advanced_settings: 高级设置
 basic_settings: 基础设置
 listener_urls: 监听地址

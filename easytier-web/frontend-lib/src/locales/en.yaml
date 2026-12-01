@@ -67,24 +67,11 @@ vpn_portal_client_groups_placeholder: Select ACL groups
 vpn_portal_remove_client: "Delete device"
 dev_name: TUN interface name
 home:
-  hint_invite: Send the two lines below to a friend; pasting them joins this network.
-  hint_nat_symmetric: This side is symmetric, so peers behind cone or open networks connect directly.
-  hint_nat_unknown: Detecting your network type; a few seconds to go.
-  hint_punching: A peer joined; trying a direct link.
-  tab_create: Create a network
-  tab_join: Join a friend's network
   create_hint: Pick a network name and password, then send them to your friend.
-  join_hint: Paste what your friend sent, or type the same name and password.
-  invite_placeholder: Paste the invite your friend sent you
-  invite_manual: Or fill them in by hand
-  invite_parsed: "Recognised, joining: {name}"
-  invite_parse_failed: Could not find a network name and password; check the text or fill them in by hand.
   submit_create: Create network
-  submit_join: Join network
   submitting: Working…
   connected: Connected
   virtual_ip: Virtual IP
-  waiting_peer: Waiting for a friend to join…
   peers_joined: '{count} friend(s) joined'
   copy_invite: Copy invite
   copied: Copied
@@ -92,6 +79,14 @@ home:
   failed: "Failed: {error}"
   invite_network_name: Network name
   invite_network_secret: Network secret
+  invite_own_addr: "This device's address"
+  peer_addr_label: "Peer address (optional)"
+  peer_addr_placeholder: "e.g. 203.0.113.7:11010"
+  peer_addr_hint: "Paste the friend's address and the two connect straight away. Leave it empty if you do not know it, and send this device's address instead."
+  not_connected: "No friend connected yet"
+  own_addr_label: "This device's address (send it to a friend)"
+  own_addr_unknown: "Still detecting the public address; it appears here in a few seconds"
+  how_to_connect: "Send this device's address to the friend, or paste theirs above and reconnect."
 advanced_settings: Advanced Settings
 basic_settings: Basic Settings
 listener_urls: Listener URLs

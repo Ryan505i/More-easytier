@@ -6,12 +6,14 @@ import { writeText } from '@tauri-apps/plugin-clipboard-manager'
 import { Api, NetworkTypes, Utils } from 'easytier-frontend-lib'
 
 /**
- * The guided first screen: one card that creates a network, one that joins a
- * friend's, and a small view of whether anyone has arrived yet.
+ * The guided first screen: what a network needs, what it does not yet have, and
+ * the one thing to send a friend.
  *
- * A network needs a name and a secret and nothing else, but only if both sides
- * use the same pair -- so join repeats the two fields and accepts what create
- * produced, rather than making the reader work out what to retype.
+ * A name and a secret are what lets two nodes trust each other. They are not how
+ * two nodes find each other: with no shared address, each keeps its network to
+ * itself and the name is only a label. So the card asks for the friend's address
+ * and, while it is missing, says plainly that nobody has joined -- rather than
+ * waiting for a friend who cannot arrive.
  */
 const props = defineProps<{ api: Api.RemoteClient }>()
 
@@ -24,12 +26,12 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
-type Tab = 'create' | 'join'
-const tab = ref<Tab>('create')
-
 const formName = ref('')
 const formSecret = ref('')
-const pastedInvite = ref('')
+/// Where the friend is reachable. Optional on purpose: it cannot always be known
+/// before the two meet, and the card says what a missing address means instead of
+/// pretending the network is waiting for someone.
+const peerAddr = ref('')
 const busy = ref(false)
 const failure = ref('')
 
@@ -44,59 +46,8 @@ const canSubmit = computed(() =>
 )
 
 /**
- * Read what a friend sent. The invite is two labelled lines, and the labels come
- * from this build's own translations, so a Chinese and an English phone agree
- * only on the text both of them can read. Anything else falls back to the first
- * two non-empty lines, which is what a bare name/secret pair looks like.
- */
-function parseInvite(text: string): { name: string, secret: string } | undefined {
-  const labels = {
-    name: [t('home.invite_network_name'), t('network_name')],
-    secret: [t('home.invite_network_secret'), t('network_secret')],
-  }
-
-  const lines = text
-    .split('\n')
-    .map(line => line.trim())
-    .filter(line => line.length > 0)
-
-  const find = (candidates: string[]) => {
-    for (const line of lines) {
-      for (const label of candidates) {
-        if (!label)
-          continue
-        const prefix = `${label}:`
-        if (line.startsWith(prefix) || line.startsWith(`${label}：`))
-          return line.slice(label.length + 1).trim()
-      }
-    }
-    return undefined
-  }
-
-  const name = find(labels.name)
-  const secret = find(labels.secret)
-  if (name && secret)
-    return { name, secret }
-  if (lines.length >= 2)
-    return { name: lines[0], secret: lines[1] }
-  return undefined
-}
-
-function applyInvite() {
-  const parsed = parseInvite(pastedInvite.value)
-  if (!parsed) {
-    failure.value = t('home.invite_parse_failed')
-    return
-  }
-  formName.value = parsed.name
-  formSecret.value = parsed.secret
-  failure.value = ''
-}
-
-/**
- * Save, then run. The same call serves both tabs; the only difference between
- * creating and joining is which labels the person read, and both sides of a
- * network must hand the backend the same name and secret anyway.
+ * Save, then run. `peerAddr` is the only optional field: when it is empty the
+ * network is still created, and the card below says what that means.
  */
 async function submit() {
   if (!canSubmit.value || busy.value)
@@ -107,6 +58,9 @@ async function submit() {
     const cfg = NetworkTypes.DEFAULT_NETWORK_CONFIG()
     cfg.network_name = formName.value.trim()
     cfg.network_secret = formSecret.value
+    const peer = peerAddr.value.trim()
+    if (peer.length > 0)
+      cfg.peer_urls = [peer]
     await props.api.save_config(cfg)
     await props.api.run_network(cfg, false)
     madeId.value = cfg.instance_id
@@ -165,14 +119,42 @@ watch([madeId, () => props.api], () => {
   timer = window.setInterval(() => void refresh(), 1500)
 }, { immediate: true })
 
-/** What to send the friend: the two things both sides must match, labelled. */
-const inviteText = computed(() => {
-  if (!formName.value || !formSecret.value)
+/// The port a peer should send to: the one TCP listener this node opened, since a
+/// network without a reachable port cannot be met. 11010 when it reports none.
+const listenPort = computed(() => {
+  const listeners = (madeDetail.value?.my_node_info as any)?.listeners as
+    { url?: string }[] | string[] | undefined
+  for (const listener of listeners ?? []) {
+    const url = typeof listener === 'string' ? listener : listener?.url
+    const port = typeof url === 'string' ? Number(url.split(':').pop()) : NaN
+    if (Number.isFinite(port))
+      return port
+  }
+  return 11010
+})
+
+/// The address to hand a friend, or '' while the public address is still unknown.
+const ownAddr = computed(() => {
+  const node = madeDetail.value?.my_node_info as any
+  const publicIp = node?.ips?.public_ipv4
+  const host = publicIp?.addr !== undefined
+    ? Utils.ipv4ToString(publicIp)
+    : ''
+  if (!host)
     return ''
-  return [
+  return `${host}:${listenPort.value}`
+})
+
+/// What the friend needs: the shared pair and, when it is known, this device's
+/// address. The address is the half the other person cannot guess.
+const inviteText = computed(() => {
+  const lines = [
     `${t('home.invite_network_name')}: ${formName.value.trim()}`,
     `${t('home.invite_network_secret')}: ${formSecret.value}`,
-  ].join('\n')
+  ]
+  if (ownAddr.value)
+    lines.push(`${t('home.invite_own_addr')}: ${ownAddr.value}`)
+  return lines.join('\n')
 })
 
 const copied = ref(false)
@@ -189,50 +171,13 @@ async function copyInvite() {
     emit('error', failure.value)
   }
 }
-
 </script>
 
 <template>
   <div class="flex flex-col gap-4 w-full max-w-md mx-auto p-4">
-    <!-- Two ways in: make one, or join the one a friend made. -->
-    <div class="flex gap-2">
-      <Button
-        :label="t('home.tab_create')"
-        :severity="tab === 'create' ? 'primary' : 'secondary'"
-        :outlined="tab !== 'create'"
-        class="flex-1"
-        @click="tab = 'create'"
-      />
-      <Button
-        :label="t('home.tab_join')"
-        :severity="tab === 'join' ? 'primary' : 'secondary'"
-        :outlined="tab !== 'join'"
-        class="flex-1"
-        @click="tab = 'join'"
-      />
-    </div>
-
     <p class="text-sm text-surface-500 m-0">
-      {{ tab === 'create' ? t('home.create_hint') : t('home.join_hint') }}
+      {{ t('home.create_hint') }}
     </p>
-
-    <!-- Joining starts from what the friend sent; both paths then fill the same
-         two fields, because those are what the two ends have to agree on. -->
-    <template v-if="tab === 'join'">
-      <textarea
-        v-model="pastedInvite"
-        class="w-full h-28 p-2 rounded border border-surface-300 font-mono text-sm"
-        :placeholder="t('home.invite_placeholder')"
-      />
-      <Button
-        :label="t('home.invite_manual')"
-        icon="pi pi-arrow-down"
-        severity="secondary"
-        text
-        size="small"
-        @click="applyInvite"
-      />
-    </template>
 
     <div class="flex flex-col gap-2">
       <label for="guided-network-name">{{ t('network_name') }}</label>
@@ -245,10 +190,16 @@ async function copyInvite() {
         autocomplete="off" />
     </div>
 
+    <div class="flex flex-col gap-1">
+      <label for="guided-peer-addr">{{ t('home.peer_addr_label') }}</label>
+      <InputText id="guided-peer-addr" v-model="peerAddr" :placeholder="t('home.peer_addr_placeholder')" />
+      <small class="text-xs text-surface-500">{{ t('home.peer_addr_hint') }}</small>
+    </div>
+
     <Message v-if="failure" severity="error" :closable="false">{{ t('home.failed', { error: failure }) }}</Message>
 
     <Button
-      :label="busy ? t('home.submitting') : (tab === 'create' ? t('home.submit_create') : t('home.submit_join'))"
+      :label="busy ? t('home.submitting') : t('home.submit_create')"
       icon="pi pi-arrow-right"
       icon-pos="right"
       size="large"
@@ -257,29 +208,36 @@ async function copyInvite() {
       @click="submit"
     />
 
-    <!-- After a network exists the card reports on it, so whether a friend
-         arrived is something the screen answers rather than something a person
-         has to go and ask about. -->
+    <!-- With a peer address or a received packet the card can report a connection.
+         With neither, it says the two ends have no way to find each other, which
+         is the truth: equal names are a credential, not a meeting point. -->
     <div v-if="madeId" class="flex flex-col gap-3 rounded-lg border border-surface-200 p-3">
       <div class="flex items-center gap-2">
-        <Tag :value="peerCount > 0 ? t('home.connected') : t('home.waiting_peer')"
-          :severity="peerCount > 0 ? 'success' : 'info'" />
+        <Tag :value="peerCount > 0 ? t('home.connected') : t('home.not_connected')"
+          :severity="peerCount > 0 ? 'success' : 'warn'" />
         <span v-if="virtualIp" class="text-sm">{{ t('home.virtual_ip') }}: {{ virtualIp }}</span>
       </div>
 
-      <p class="text-sm text-surface-500 m-0">
-        {{ peerCount > 0 ? t('home.peers_joined', { count: peerCount }) : t('home.waiting_peer') }}
+      <p v-if="peerCount > 0" class="text-sm text-surface-500 m-0">
+        {{ t('home.peers_joined', { count: peerCount }) }}
       </p>
+
+      <template v-else>
+        <label class="text-sm font-medium">{{ t('home.own_addr_label') }}</label>
+        <pre v-if="ownAddr"
+          class="text-sm whitespace-pre-wrap break-all m-0 rounded bg-surface-100 p-2">{{ ownAddr }}</pre>
+        <small v-else class="text-xs text-surface-500">{{ t('home.own_addr_unknown') }}</small>
+        <small class="text-xs text-surface-500">{{ t('home.how_to_connect') }}</small>
+      </template>
 
       <template v-if="inviteText">
         <pre class="text-sm whitespace-pre-wrap break-all m-0 rounded bg-surface-100 p-2">{{ inviteText }}</pre>
-        <div class="flex gap-2">
-          <Button :label="copied ? t('home.copied') : t('home.copy_invite')" icon="pi pi-copy"
-            severity="secondary" class="flex-1" @click="copyInvite" />
-          <Button :label="t('home.details')" icon="pi pi-external-link" class="flex-1"
-            @click="emit('details')" />
-        </div>
+        <Button :label="copied ? t('home.copied') : t('home.copy_invite')" icon="pi pi-copy"
+          severity="secondary" @click="copyInvite" />
       </template>
+
+      <Button :label="t('home.details')" icon="pi pi-external-link" text size="small"
+        @click="emit('details')" />
     </div>
 
     <Button :label="t('advanced_settings')" icon="pi pi-chevron-down" text size="small"
