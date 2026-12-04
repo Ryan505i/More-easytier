@@ -9,6 +9,7 @@ import { open } from '@tauri-apps/plugin-shell'
 import { exit } from '@tauri-apps/plugin-process'
 import { I18nUtils, RemoteManagement, Utils } from "easytier-frontend-lib"
 import ConfigSimple from '~/components/ConfigSimple.vue'
+import LongCode from '~/components/LongCode.vue'
 import type { MenuItem } from 'primevue/menuitem'
 import { useTray } from '~/composables/tray'
 import {
@@ -319,6 +320,15 @@ function openAdvanced() {
   useSimpleForm.value = false;
 }
 
+// 长码页是不依赖任何服务器时的退路，放在引导卡里直接可达，不藏进高级设置
+const showLongCode = ref(false);
+const longCodeSecret = ref('');
+
+function openLongCode(secret: string) {
+  longCodeSecret.value = secret;
+  showLongCode.value = true;
+}
+
 async function handleMobileVpnTileAction(action: 'start' | 'stop') {
   try {
     const result = await executeVpnTileAction(action, remoteClient.value, {
@@ -607,8 +617,11 @@ const configServerConnectionStatus = computed(() => {
 
     <Menu ref="log_menu" :model="log_menu_items_popup" :popup="true" />
 
-    <ConfigSimple v-if="clientRunning && useSimpleForm" :api="remoteClient"
-      @created="onHomeCreated" @advanced="openAdvanced" @details="openAdvanced" @error="onHomeError" />
+    <ConfigSimple v-if="clientRunning && useSimpleForm && !showLongCode" :api="remoteClient"
+      @created="onHomeCreated" @advanced="openAdvanced" @details="openAdvanced" @error="onHomeError"
+      @longcode="openLongCode" />
+    <LongCode v-else-if="clientRunning && showLongCode" :secret="longCodeSecret"
+      @back="showLongCode = false" />
     <RemoteManagement v-else-if="clientRunning" class="flex-1 overflow-y-auto" :api="remoteClient"
       :pause-auto-refresh="isModeSaving" v-model:instance-id="instanceId" />
     <div v-else class="empty-state flex-1 flex flex-col items-center py-12">

@@ -119,6 +119,34 @@ home:
   shared_node_remove: "Remove {host}"
   shared_node_restore: Restore built-in nodes
   shared_node_mine: My node
+  long_code_entry: "Long code (no server)"
+  long_code_back: Back
+  long_code_intro: "A long code involves no server at all: this device compresses its address and an agreed instant into a piece of text you send however you like, and both sides send packets at that moment. When no shared node is reachable, this is the only way through."
+  long_code_tab_show: Make my code
+  long_code_tab_parse: Read theirs
+  long_code_public_ip: "Your public address"
+  long_code_public_ip_ph: "e.g. 203.0.113.7"
+  long_code_public_ip_hint: "Use the Public IPv4 from the status page. If it is unknown, connect through a shared node once and it will be detected."
+  long_code_port: Port
+  long_code_private_ip: "LAN address (optional)"
+  long_code_private_ip_ph: "e.g. 192.168.1.9"
+  long_code_private_ip_hint: "Only useful when both sides are on the same LAN; that path is tried first."
+  long_code_delay: "Send after"
+  long_code_secs: "{n}s"
+  long_code_delay_hint: "A code older than {max} minutes is refused, so leave the other side no more than that to copy it."
+  long_code_make: Make
+  long_code_left: "{left} left"
+  long_code_expired: Expired
+  long_code_time_hint: "Both sides must send at this instant; a large gap and nothing arrives. Make a fresh code once it expires."
+  long_code_paste: "Their code"
+  long_code_paste_ph: "Paste the long code they sent; case, spaces and dashes do not matter"
+  long_code_read: Read it
+  long_code_peer_public: "Their public address"
+  long_code_peer_private: "Their LAN address"
+  long_code_parse_hint: "This only reads the code, it does not connect. They need your code too before both sides can punch at the same moment."
+  long_code_need_ip: "Fill in the public address first"
+  long_code_need_secret: "No network secret yet; a code is signed with it, so create a network first"
+  copy_long_code: "Copy long code"
 advanced_settings: Advanced Settings
 basic_settings: Basic Settings
 listener_urls: Listener URLs

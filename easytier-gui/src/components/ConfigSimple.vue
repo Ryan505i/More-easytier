@@ -33,6 +33,7 @@ const emit = defineEmits<{
   (e: 'advanced'): void
   (e: 'details'): void
   (e: 'error', message: string): void
+  (e: 'longcode', secret: string): void
 }>()
 
 type Mode = 'create' | 'join'
@@ -489,6 +490,13 @@ const modeOptions = computed(() => [
         @click="emit('details')"
       />
     </div>
+
+    <!-- The way out when no shared node is reachable. Kept next to 高级设置
+         because it is the fallback, not the everyday path. -->
+    <Button
+      :label="t('home.long_code_entry')" icon="pi pi-qrcode" outlined size="small"
+      @click="emit('longcode', formSecret)"
+    />
 
     <Button
       :label="t('advanced_settings')" icon="pi pi-chevron-down" text size="small"

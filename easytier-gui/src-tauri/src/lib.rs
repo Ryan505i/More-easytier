@@ -43,6 +43,7 @@ use easytier_core::management::remote_client::{
 use easytier_core::{
     connectivity::protocol::raw::TunnelDialer as _, socket::SocketListener, tunnel::Tunnel,
 };
+use std::net::SocketAddrV4;
 use std::ops::Deref;
 use std::sync::Arc;
 use tokio::sync::{Mutex, RwLock, RwLockReadGuard};
@@ -656,6 +657,70 @@ fn get_log_dir(app: &tauri::AppHandle) -> Result<std::path::PathBuf, tauri::Erro
     }
 }
 
+/// Where a peer should send packets, read back from a long code.
+///
+/// Kept apart from the RPC client on purpose: a code exists for the case where
+/// no shared node is reachable, and that is exactly when an RPC client built
+/// against one would fail.
+#[derive(serde::Serialize)]
+struct LongCodeFacts {
+    /// The code as text, ready to paste into a chat.
+    text: String,
+    /// Epoch milliseconds at which both sides start sending.
+    punch_at_ms: i64,
+    public_addr: String,
+    private_addr: Option<String>,
+}
+
+fn unix_millis() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_millis() as i64)
+        .unwrap_or_default()
+}
+
+/// Make a long code describing where this device can be reached.
+#[tauri::command]
+fn make_long_code(
+    secret: String,
+    public_ip: std::net::Ipv4Addr,
+    port: u16,
+    private_ip: Option<std::net::Ipv4Addr>,
+    delay_secs: i64,
+) -> Result<LongCodeFacts, String> {
+    use easytier_core::connectivity::hole_punch::long_code::LongCode;
+
+    let punch_at_ms = unix_millis() + delay_secs.saturating_mul(1000);
+    let private_addr = private_ip.map(|ip| SocketAddrV4::new(ip, port));
+    let code = LongCode::new(SocketAddrV4::new(public_ip, port), private_addr, punch_at_ms);
+
+    Ok(LongCodeFacts {
+        text: code.to_text(secret.as_bytes()),
+        punch_at_ms,
+        public_addr: code.public_addr.to_string(),
+        private_addr: code.private_addr.map(|addr| addr.to_string()),
+    })
+}
+
+/// Read a long code a peer sent, without acting on it.
+///
+/// The secret is the network secret, so a code only decodes for a member of the
+/// same network -- a wrong secret reads as "corrupted" to anyone else.
+#[tauri::command]
+fn read_long_code(code: String, secret: String) -> Result<LongCodeFacts, String> {
+    use easytier_core::connectivity::hole_punch::long_code::LongCode;
+
+    let parsed = LongCode::from_text(&code, secret.as_bytes(), unix_millis())
+        .map_err(|e| e.to_string())?;
+
+    Ok(LongCodeFacts {
+        text: code,
+        punch_at_ms: parsed.punch_at_ms,
+        public_addr: parsed.public_addr.to_string(),
+        private_addr: parsed.private_addr.map(|addr| addr.to_string()),
+    })
+}
+
 #[tauri::command]
 async fn get_log_dir_path(app: tauri::AppHandle) -> Result<String, String> {
     match get_log_dir(&app) {
@@ -1089,6 +1154,8 @@ pub fn run_gui() -> std::process::ExitCode {
             get_log_dir_path,
             uses_user_tray,
             update_user_tray,
+            make_long_code,
+            read_long_code,
         ])
         .on_window_event(|_win, event| match event {
             #[cfg(not(target_os = "android"))]

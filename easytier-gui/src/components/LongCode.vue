@@ -1,0 +1,249 @@
+<script setup lang="ts">
+import { writeText } from '@tauri-apps/plugin-clipboard-manager'
+import { Button, InputText, Message, Tag } from 'primevue'
+import { computed, onUnmounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import {
+  countdown,
+  DEFAULT_DELAY_SECS,
+  isUsable,
+  type LongCodeFacts,
+  makeLongCode,
+  MAX_CLOCK_DRIFT_MS,
+  readLongCode,
+} from '../composables/long_code'
+
+/**
+ * The long code page: the way two nodes meet with no third party at all.
+ *
+ * The guided card dials a shared node, which is somebody else's machine. When
+ * that is gone -- or when both phones sit behind a carrier NAT that a shared
+ * node cannot route through -- a code is the remaining path: each side states
+ * where it is and when to send, the text goes over any chat app, and both send
+ * at that instant. Nothing but the two people is involved.
+ */
+const props = defineProps<{ secret: string }>()
+
+const emit = defineEmits<{ (e: 'back'): void }>()
+
+const { t } = useI18n()
+
+type Mode = 'show' | 'parse'
+const mode = ref<Mode>('show')
+
+/// What this device reports about itself, filled from the running instance when
+/// the page opens. Editable because a code is only useful with a true address,
+/// and the probe can be wrong or absent when no shared node is reachable.
+const publicIp = ref('')
+const port = ref('11010')
+const privateIp = ref('')
+const delaySecs = ref(DEFAULT_DELAY_SECS)
+
+const made = ref<LongCodeFacts | undefined>(undefined)
+const pastedCode = ref('')
+const parsed = ref<LongCodeFacts | undefined>(undefined)
+const busy = ref(false)
+const failure = ref('')
+const copied = ref(false)
+
+/// A code is only honoured close to its instant, so the page says how long is
+/// left rather than leaving a dead code on screen looking fine.
+const now = ref(Date.now())
+let ticker: number | undefined
+onUnmounted(() => {
+  if (ticker !== undefined)
+    window.clearInterval(ticker)
+})
+
+watch([made, parsed], ([fresh, read]) => {
+  if (ticker !== undefined)
+    window.clearInterval(ticker)
+  ticker = undefined
+  const target = fresh ?? read
+  if (!target)
+    return
+  now.value = Date.now()
+  ticker = window.setInterval(() => {
+    now.value = Date.now()
+  }, 1000)
+}, { immediate: true })
+
+const remaining = computed(() =>
+  made.value ? countdown(made.value.punch_at_ms, now.value) : '',
+)
+
+const madeUsable = computed(() =>
+  made.value ? isUsable(made.value.punch_at_ms, now.value) : false,
+)
+
+const parsedUsable = computed(() =>
+  parsed.value ? isUsable(parsed.value.punch_at_ms, now.value) : false,
+)
+
+async function show() {
+  if (!publicIp.value.trim()) {
+    failure.value = t('home.long_code_need_ip')
+    return
+  }
+  if (!props.secret) {
+    // A code is signed with the network secret, so it cannot be made without one.
+    failure.value = t('home.long_code_need_secret')
+    return
+  }
+  busy.value = true
+  failure.value = ''
+  try {
+    made.value = await makeLongCode({
+      secret: props.secret,
+      publicIp: publicIp.value.trim(),
+      port: Number(port.value) || 11010,
+      privateIp: privateIp.value.trim() || undefined,
+      delaySecs: delaySecs.value,
+    })
+  }
+  catch (e: unknown) {
+    failure.value = String(e)
+  }
+  finally {
+    busy.value = false
+  }
+}
+
+async function parse() {
+  if (!pastedCode.value.trim()) {
+    return
+  }
+  busy.value = true
+  failure.value = ''
+  try {
+    parsed.value = await readLongCode(pastedCode.value.trim(), props.secret)
+  }
+  catch (e: unknown) {
+    failure.value = String(e)
+    parsed.value = undefined
+  }
+  finally {
+    busy.value = false
+  }
+}
+
+async function copy(text: string) {
+  if (!text)
+    return
+  await writeText(text)
+  copied.value = true
+  window.setTimeout(() => (copied.value = false), 2000)
+}
+
+const delayOptions = [60, 90, 120, 180]
+</script>
+
+<template>
+  <div class="flex flex-col gap-4 w-full max-w-md mx-auto p-4">
+    <Button
+      :label="t('home.long_code_back')" icon="pi pi-arrow-left" text size="small"
+      class="self-start" @click="emit('back')"
+    />
+
+    <p class="text-sm text-surface-500 m-0">
+      {{ t('home.long_code_intro') }}
+    </p>
+
+    <div class="flex gap-2">
+      <Button
+        :label="t('home.long_code_tab_show')" icon="pi pi-qrcode" size="small"
+        :severity="mode === 'show' ? undefined : 'secondary'" @click="mode = 'show'"
+      />
+      <Button
+        :label="t('home.long_code_tab_parse')" icon="pi pi-sign-in" size="small"
+        :severity="mode === 'parse' ? undefined : 'secondary'" @click="mode = 'parse'"
+      />
+    </div>
+
+    <!-- Making a code: this side says where it is and when to send. -->
+    <template v-if="mode === 'show'">
+      <div class="flex flex-col gap-2">
+        <label for="lc-public">{{ t('home.long_code_public_ip') }}</label>
+        <InputText id="lc-public" v-model="publicIp" :placeholder="t('home.long_code_public_ip_ph')" />
+        <small class="text-xs text-surface-500">{{ t('home.long_code_public_ip_hint') }}</small>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="lc-port">{{ t('home.long_code_port') }}</label>
+        <InputText id="lc-port" v-model="port" />
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="lc-private">{{ t('home.long_code_private_ip') }}</label>
+        <InputText id="lc-private" v-model="privateIp" :placeholder="t('home.long_code_private_ip_ph')" />
+        <small class="text-xs text-surface-500">{{ t('home.long_code_private_ip_hint') }}</small>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label>{{ t('home.long_code_delay') }}</label>
+        <div class="flex gap-2">
+          <Button
+            v-for="secs in delayOptions" :key="secs" :label="t('home.long_code_secs', { n: secs })"
+            size="small" :severity="delaySecs === secs ? undefined : 'secondary'" @click="delaySecs = secs"
+          />
+        </div>
+        <small class="text-xs text-surface-500">{{ t('home.long_code_delay_hint', { max: MAX_CLOCK_DRIFT_MS / 60000 }) }}</small>
+      </div>
+
+      <Button
+        :label="busy ? t('home.submitting') : t('home.long_code_make')" icon="pi pi-bolt"
+        :loading="busy" @click="show"
+      />
+
+      <div v-if="made" class="flex flex-col gap-2 rounded-lg border border-surface-200 p-3">
+        <pre class="text-sm whitespace-pre-wrap break-all m-0 rounded bg-surface-100 p-2">{{ made.text }}</pre>
+        <div class="flex items-center gap-2">
+          <Tag
+            :value="madeUsable ? t('home.long_code_left', { left: remaining }) : t('home.long_code_expired')"
+            :severity="madeUsable ? 'success' : 'danger'"
+          />
+        </div>
+        <small class="text-xs text-surface-500">{{ t('home.long_code_time_hint') }}</small>
+        <Button
+          :label="copied ? t('home.copied') : t('home.copy_long_code')" icon="pi pi-copy"
+          severity="secondary" @click="copy(made.text)"
+        />
+      </div>
+    </template>
+
+    <!-- Reading one: the peer states where they are; this side only learns it. -->
+    <template v-else>
+      <div class="flex flex-col gap-1">
+        <label for="lc-paste">{{ t('home.long_code_paste') }}</label>
+        <textarea
+          id="lc-paste" v-model="pastedCode" rows="4"
+          class="w-full rounded border border-surface-300 p-2 text-sm font-mono"
+          :placeholder="t('home.long_code_paste_ph')"
+        />
+      </div>
+
+      <Button
+        :label="busy ? t('home.submitting') : t('home.long_code_read')" icon="pi pi-eye"
+        :loading="busy" :disabled="!pastedCode.trim()" @click="parse"
+      />
+
+      <div v-if="parsed" class="flex flex-col gap-2 rounded-lg border border-surface-200 p-3">
+        <Tag
+          :value="parsedUsable ? t('home.long_code_left', { left: remaining }) : t('home.long_code_expired')"
+          :severity="parsedUsable ? 'success' : 'danger'"
+        />
+        <div class="text-sm">
+          <span class="text-surface-500">{{ t('home.long_code_peer_public') }}: </span>{{ parsed.public_addr }}
+        </div>
+        <div v-if="parsed.private_addr" class="text-sm">
+          <span class="text-surface-500">{{ t('home.long_code_peer_private') }}: </span>{{ parsed.private_addr }}
+        </div>
+        <small class="text-xs text-surface-500">{{ t('home.long_code_parse_hint') }}</small>
+      </div>
+    </template>
+
+    <Message v-if="failure" severity="error" :closable="false">
+      {{ failure }}
+    </Message>
+  </div>
+</template>

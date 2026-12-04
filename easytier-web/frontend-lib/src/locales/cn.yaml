@@ -119,6 +119,34 @@ home:
   shared_node_remove: 删除 {host}
   shared_node_restore: 恢复内置节点
   shared_node_mine: 我的节点
+  long_code_entry: 长码（不依赖服务器）
+  long_code_back: 返回
+  long_code_intro: 长码不经过任何服务器：你把自己的地址和约定时刻编成一段文字，用任何方式发给对方，双方到点同时发包。共享节点都连不上时，这是唯一的路。
+  long_code_tab_show: 生成我的码
+  long_code_tab_parse: 读对方的码
+  long_code_public_ip: 你的公网地址
+  long_code_public_ip_ph: 例如 203.0.113.7
+  long_code_public_ip_hint: 填状态页显示的 Public IPv4。不知道就先连一次共享节点，那边会探测出来。
+  long_code_port: 端口
+  long_code_private_ip: 内网地址（可选）
+  long_code_private_ip_ph: 例如 192.168.1.9
+  long_code_private_ip_hint: 只有双方在同一局域网时才有用，同网段会优先走这条。
+  long_code_delay: 约定多久后开始
+  long_code_secs: "{n} 秒"
+  long_code_delay_hint: 超时 {max} 分钟的码会被拒绝，留给对方复制的时间不要超过这个数。
+  long_code_make: 生成
+  long_code_left: "还有 {left}"
+  long_code_expired: 已过期
+  long_code_time_hint: 双方必须在这个时刻同时发包，差太多会收不到。过期就重新生成一个。
+  long_code_paste: 对方的码
+  long_code_paste_ph: 粘贴对方发来的长码，大小写、空格、横线都可以随便
+  long_code_read: 解读
+  long_code_peer_public: 对方公网地址
+  long_code_peer_private: 对方内网地址
+  long_code_parse_hint: 这一步只解读，不发起连接。对方也要拿到你的码，双方才可能在同一个时刻互相打洞。
+  long_code_need_ip: 先填公网地址才能生成
+  long_code_need_secret: 还没有网络密码，长码要用它签名，先建一个网络再回来
+  copy_long_code: 复制长码
 advanced_settings: 高级设置
 basic_settings: 基础设置
 listener_urls: 监听地址
