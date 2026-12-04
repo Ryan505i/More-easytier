@@ -67,7 +67,7 @@ vpn_portal_client_groups_placeholder: Select ACL groups
 vpn_portal_remove_client: "Delete device"
 dev_name: TUN interface name
 home:
-  create_hint: Pick a network name and password, then send them to your friend.
+  create_hint: Pick a network name and password, send them to your friend, and use the same on both sides.
   submit_create: Create network
   submitting: Working…
   connected: Connected
@@ -86,7 +86,39 @@ home:
   not_connected: "No friend connected yet"
   own_addr_label: "This device's address (send it to a friend)"
   own_addr_unknown: "Still detecting the public address; it appears here in a few seconds"
-  how_to_connect: "Send this device's address to the friend, or paste theirs above and reconnect."
+  how_to_connect: "With a shared node on, the two sides should connect on their own within seconds. If they do not, send this device's address for the friend to paste."
+  mode_create: Create a network
+  mode_join: Join a network
+  join_hint: Paste the whole invite your friend sent; the name, the secret and their address all fill themselves.
+  submit_join: Join network
+  invite_paste_label: "The invite your friend sent"
+  invite_paste_placeholder: "Paste the whole invite: network name, network secret, and their address"
+  invite_paste_bad: "No network name and secret found; make sure the whole invite was pasted"
+  invite_paste_hint: "All three labels must be present: network name, network secret, and an address (the last may be missing)"
+  invite_sender_addr: "Their address"
+  invite_sender_addr_unknown: "They did not send one"
+  return_label: "Your return address (send it back)"
+  return_hint: "Send this back to the friend and have them paste it as the peer address; only then are both ends connected."
+  copy_return: Copy return address
+  return_not_needed: "Already connected; no return address is needed."
+  shared_node_title: Shared node
+  shared_node_enable: Find the other side through a shared node
+  shared_node_manage: Manage
+  shared_node_hide: Hide
+  shared_node_will_dial: "Connecting through: {nodes}"
+  shared_node_none: "(none available)"
+  shared_node_off_hint: "Off. The two ends only meet if an address is filled in; otherwise this network is yours alone."
+  relay_full: Full relay
+  relay_limited: Rate-limited relay
+  relay_none: No relay
+  shared_node_no_carrier: "Only introductions-only nodes are selected: the two sides will find each other, but if a direct path cannot be punched nothing is forwarded, so the link shows connected while staying dead. Add a relaying node."
+  shared_node_relay_legend: "Full relay forwards at speed; rate-limited relay forwards with a cap; no relay only introduces the two sides and forwards nothing."
+  shared_node_caveat: "These nodes are run by community volunteers, not by this app: the operator can see your connection metadata and any of them may go away. For something durable, use your own server."
+  shared_node_custom_placeholder: "Your own node, e.g. tcp://my.server:11010"
+  shared_node_add: Add
+  shared_node_remove: "Remove {host}"
+  shared_node_restore: Restore built-in nodes
+  shared_node_mine: My node
 advanced_settings: Advanced Settings
 basic_settings: Basic Settings
 listener_urls: Listener URLs

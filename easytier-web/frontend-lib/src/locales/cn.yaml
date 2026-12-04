@@ -67,7 +67,7 @@ vpn_portal_client_groups_placeholder: 选择 ACL 组
 vpn_portal_remove_client: "删除设备"
 dev_name: TUN接口名称
 home:
-  create_hint: 起一个网络名和密码，然后把它们发给朋友。
+  create_hint: 起一个网络名和密码，把它们发给朋友，双方都填一样的就能连上。
   submit_create: 创建网络
   submitting: 处理中…
   connected: 已连接
@@ -86,7 +86,39 @@ home:
   not_connected: 还没有连上任何朋友
   own_addr_label: 本机地址（发给朋友）
   own_addr_unknown: 正在探测公网地址，几秒后出现在这里
-  how_to_connect: 把本机地址发给朋友，让 ta 填进「对方地址」；或者把 ta 的地址填到上面，再点重新连接。
+  how_to_connect: 如果共享节点开着，几秒内应该自己连上；长时间没连上，就把本机地址发给朋友，让 ta 填进「对方地址」。
+  mode_create: 我来创建
+  mode_join: 我来加入
+  join_hint: 把朋友发来的邀请整段粘进来，名称、密码和对方地址都会自动填好。
+  submit_join: 加入网络
+  invite_paste_label: 朋友发来的邀请
+  invite_paste_placeholder: "粘贴整段邀请文本，包含网络名称、网络密码和对方地址"
+  invite_paste_bad: 没读出网络名称和密码，请确认粘贴的是完整邀请
+  invite_paste_hint: 三行标签都要在：网络名称、网络密码、本机地址（最后一行可以没有）
+  invite_sender_addr: 对方地址
+  invite_sender_addr_unknown: 对方没给地址
+  return_label: 你的回码（发回给朋友）
+  return_hint: 把这一段发回给朋友，让 ta 填进「对方地址」，双方的连接才会完成。
+  copy_return: 复制回码
+  return_not_needed: 已经连上，不需要再发回码了。
+  shared_node_title: 共享节点
+  shared_node_enable: 通过共享节点自动找到对方
+  shared_node_manage: 管理
+  shared_node_hide: 收起
+  shared_node_will_dial: 建网时会连接：{nodes}
+  shared_node_none: （没有可用节点）
+  shared_node_off_hint: 已关闭。只有填了对方地址才可能连上，否则这个网络只有你自己。
+  relay_full: 可中转
+  relay_limited: 限速中转
+  relay_none: 禁中转
+  shared_node_no_carrier: 当前只选了「禁中转」的节点：双方能互相发现，但如果打不通直连，数据不会转发，会显示已连接却不通。建议加一个可中转的节点。
+  shared_node_relay_legend: 可中转＝全速转发；限速中转＝能转发但限速；禁中转＝只帮双方互相发现，不转发流量。
+  shared_node_caveat: 这些是社区志愿者提供的节点，不是本应用的基础设施：对方能看到你的连接信息，也可能随时下线。要长期稳定，请换成自己的服务器。
+  shared_node_custom_placeholder: 自己的节点，例如 tcp://my.server:11010
+  shared_node_add: 添加
+  shared_node_remove: 删除 {host}
+  shared_node_restore: 恢复内置节点
+  shared_node_mine: 我的节点
 advanced_settings: 高级设置
 basic_settings: 基础设置
 listener_urls: 监听地址

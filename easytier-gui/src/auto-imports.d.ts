@@ -6,13 +6,17 @@
 // biome-ignore lint: disable
 export {}
 declare global {
+  const DEFAULT_SHARED_NODES: typeof import('./composables/shared_nodes')['DEFAULT_SHARED_NODES']
   const EffectScope: typeof import('vue')['EffectScope']
+  const INVITE_LABELS: typeof import('./composables/invite')['INVITE_LABELS']
   const MenuItemExit: typeof import('./composables/tray')['MenuItemExit']
   const MenuItemShow: typeof import('./composables/tray')['MenuItemShow']
   const acceptHMRUpdate: typeof import('pinia')['acceptHMRUpdate']
   const addVpnPortalClient: typeof import('./composables/backend')['addVpnPortalClient']
   const androidPreferences: typeof import('./composables/android_management')['androidPreferences']
   const bootstrapAndroidManagement: typeof import('./composables/android_management')['bootstrapAndroidManagement']
+  const buildInvite: typeof import('./composables/invite')['buildInvite']
+  const carriesTraffic: typeof import('./composables/shared_nodes')['carriesTraffic']
   const clearVpnPortalClients: typeof import('./composables/backend')['clearVpnPortalClients']
   const collectNetworkInfo: typeof import('./composables/backend')['collectNetworkInfo']
   const computed: typeof import('vue')['computed']
@@ -24,6 +28,8 @@ declare global {
   const defineComponent: typeof import('vue')['defineComponent']
   const defineStore: typeof import('pinia')['defineStore']
   const deleteNetworkInstance: typeof import('./composables/backend')['deleteNetworkInstance']
+  const dialsACarrier: typeof import('./composables/shared_nodes')['dialsACarrier']
+  const displayPeerAddr: typeof import('./composables/invite')['displayPeerAddr']
   const effectScope: typeof import('vue')['effectScope']
   const executeVpnTileAction: typeof import('./composables/mobile_vpn_tile')['executeVpnTileAction']
   const generateMenuItem: typeof import('./composables/tray')['generateMenuItem']
@@ -54,7 +60,10 @@ declare global {
   const listenGlobalEvents: typeof import('./composables/event')['listenGlobalEvents']
   const loadLastNetworkInstanceId: typeof import('./composables/config')['loadLastNetworkInstanceId']
   const loadMode: typeof import('./composables/mode')['loadMode']
+  const loadSharedNodes: typeof import('./composables/shared_nodes')['loadSharedNodes']
+  const loadSharedNodesEnabled: typeof import('./composables/shared_nodes')['loadSharedNodesEnabled']
   const loadVpnTileStoppedInstanceIds: typeof import('./composables/config')['loadVpnTileStoppedInstanceIds']
+  const looksLikeInvite: typeof import('./composables/invite')['looksLikeInvite']
   const managementWarningDetails: typeof import('./composables/management_status')['managementWarningDetails']
   const mapActions: typeof import('pinia')['mapActions']
   const mapGetters: typeof import('pinia')['mapGetters']
@@ -64,6 +73,7 @@ declare global {
   const markRaw: typeof import('vue')['markRaw']
   const nextTick: typeof import('vue')['nextTick']
   const normalizeConfigSource: typeof import('./composables/config_source')['normalizeConfigSource']
+  const normalizePeerUri: typeof import('./composables/invite')['normalizePeerUri']
   const onActivated: typeof import('vue')['onActivated']
   const onBeforeMount: typeof import('vue')['onBeforeMount']
   const onBeforeRouteLeave: typeof import('vue-router')['onBeforeRouteLeave']
@@ -83,8 +93,10 @@ declare global {
   const onUnmounted: typeof import('vue')['onUnmounted']
   const onUpdated: typeof import('vue')['onUpdated']
   const onWatcherCleanup: typeof import('vue')['onWatcherCleanup']
+  const parseInvite: typeof import('./composables/invite')['parseInvite']
   const parseNetworkConfig: typeof import('./composables/backend')['parseNetworkConfig']
   const parseStoredConfigs: typeof import('./composables/backend')['parseStoredConfigs']
+  const pickSharedNodes: typeof import('./composables/shared_nodes')['pickSharedNodes']
   const prepareVpnService: typeof import('./composables/mobile_vpn')['prepareVpnService']
   const provide: typeof import('vue')['provide']
   const reactive: typeof import('vue')['reactive']
@@ -97,6 +109,8 @@ declare global {
   const saveLastNetworkInstanceId: typeof import('./composables/config')['saveLastNetworkInstanceId']
   const saveMode: typeof import('./composables/mode')['saveMode']
   const saveNetworkConfig: typeof import('./composables/backend')['saveNetworkConfig']
+  const saveSharedNodes: typeof import('./composables/shared_nodes')['saveSharedNodes']
+  const saveSharedNodesEnabled: typeof import('./composables/shared_nodes')['saveSharedNodesEnabled']
   const saveVpnTileStoppedInstanceIds: typeof import('./composables/config')['saveVpnTileStoppedInstanceIds']
   const sendConfigs: typeof import('./composables/backend')['sendConfigs']
   const setActivePinia: typeof import('pinia')['setActivePinia']
@@ -151,13 +165,17 @@ import { UnwrapRef } from 'vue'
 declare module 'vue' {
   interface GlobalComponents {}
   interface ComponentCustomProperties {
+    readonly DEFAULT_SHARED_NODES: UnwrapRef<typeof import('./composables/shared_nodes')['DEFAULT_SHARED_NODES']>
     readonly EffectScope: UnwrapRef<typeof import('vue')['EffectScope']>
+    readonly INVITE_LABELS: UnwrapRef<typeof import('./composables/invite')['INVITE_LABELS']>
     readonly MenuItemExit: UnwrapRef<typeof import('./composables/tray')['MenuItemExit']>
     readonly MenuItemShow: UnwrapRef<typeof import('./composables/tray')['MenuItemShow']>
     readonly acceptHMRUpdate: UnwrapRef<typeof import('pinia')['acceptHMRUpdate']>
     readonly addVpnPortalClient: UnwrapRef<typeof import('./composables/backend')['addVpnPortalClient']>
     readonly androidPreferences: UnwrapRef<typeof import('./composables/android_management')['androidPreferences']>
     readonly bootstrapAndroidManagement: UnwrapRef<typeof import('./composables/android_management')['bootstrapAndroidManagement']>
+    readonly buildInvite: UnwrapRef<typeof import('./composables/invite')['buildInvite']>
+    readonly carriesTraffic: UnwrapRef<typeof import('./composables/shared_nodes')['carriesTraffic']>
     readonly clearVpnPortalClients: UnwrapRef<typeof import('./composables/backend')['clearVpnPortalClients']>
     readonly collectNetworkInfo: UnwrapRef<typeof import('./composables/backend')['collectNetworkInfo']>
     readonly computed: UnwrapRef<typeof import('vue')['computed']>
@@ -169,6 +187,8 @@ declare module 'vue' {
     readonly defineComponent: UnwrapRef<typeof import('vue')['defineComponent']>
     readonly defineStore: UnwrapRef<typeof import('pinia')['defineStore']>
     readonly deleteNetworkInstance: UnwrapRef<typeof import('./composables/backend')['deleteNetworkInstance']>
+    readonly dialsACarrier: UnwrapRef<typeof import('./composables/shared_nodes')['dialsACarrier']>
+    readonly displayPeerAddr: UnwrapRef<typeof import('./composables/invite')['displayPeerAddr']>
     readonly effectScope: UnwrapRef<typeof import('vue')['effectScope']>
     readonly executeVpnTileAction: UnwrapRef<typeof import('./composables/mobile_vpn_tile')['executeVpnTileAction']>
     readonly generateMenuItem: UnwrapRef<typeof import('./composables/tray')['generateMenuItem']>
@@ -199,7 +219,10 @@ declare module 'vue' {
     readonly listenGlobalEvents: UnwrapRef<typeof import('./composables/event')['listenGlobalEvents']>
     readonly loadLastNetworkInstanceId: UnwrapRef<typeof import('./composables/config')['loadLastNetworkInstanceId']>
     readonly loadMode: UnwrapRef<typeof import('./composables/mode')['loadMode']>
+    readonly loadSharedNodes: UnwrapRef<typeof import('./composables/shared_nodes')['loadSharedNodes']>
+    readonly loadSharedNodesEnabled: UnwrapRef<typeof import('./composables/shared_nodes')['loadSharedNodesEnabled']>
     readonly loadVpnTileStoppedInstanceIds: UnwrapRef<typeof import('./composables/config')['loadVpnTileStoppedInstanceIds']>
+    readonly looksLikeInvite: UnwrapRef<typeof import('./composables/invite')['looksLikeInvite']>
     readonly managementWarningDetails: UnwrapRef<typeof import('./composables/management_status')['managementWarningDetails']>
     readonly mapActions: UnwrapRef<typeof import('pinia')['mapActions']>
     readonly mapGetters: UnwrapRef<typeof import('pinia')['mapGetters']>
@@ -209,6 +232,7 @@ declare module 'vue' {
     readonly markRaw: UnwrapRef<typeof import('vue')['markRaw']>
     readonly nextTick: UnwrapRef<typeof import('vue')['nextTick']>
     readonly normalizeConfigSource: UnwrapRef<typeof import('./composables/config_source')['normalizeConfigSource']>
+    readonly normalizePeerUri: UnwrapRef<typeof import('./composables/invite')['normalizePeerUri']>
     readonly onActivated: UnwrapRef<typeof import('vue')['onActivated']>
     readonly onBeforeMount: UnwrapRef<typeof import('vue')['onBeforeMount']>
     readonly onBeforeRouteLeave: UnwrapRef<typeof import('vue-router')['onBeforeRouteLeave']>
@@ -228,8 +252,10 @@ declare module 'vue' {
     readonly onUnmounted: UnwrapRef<typeof import('vue')['onUnmounted']>
     readonly onUpdated: UnwrapRef<typeof import('vue')['onUpdated']>
     readonly onWatcherCleanup: UnwrapRef<typeof import('vue')['onWatcherCleanup']>
+    readonly parseInvite: UnwrapRef<typeof import('./composables/invite')['parseInvite']>
     readonly parseNetworkConfig: UnwrapRef<typeof import('./composables/backend')['parseNetworkConfig']>
     readonly parseStoredConfigs: UnwrapRef<typeof import('./composables/backend')['parseStoredConfigs']>
+    readonly pickSharedNodes: UnwrapRef<typeof import('./composables/shared_nodes')['pickSharedNodes']>
     readonly prepareVpnService: UnwrapRef<typeof import('./composables/mobile_vpn')['prepareVpnService']>
     readonly provide: UnwrapRef<typeof import('vue')['provide']>
     readonly reactive: UnwrapRef<typeof import('vue')['reactive']>
@@ -242,6 +268,8 @@ declare module 'vue' {
     readonly saveLastNetworkInstanceId: UnwrapRef<typeof import('./composables/config')['saveLastNetworkInstanceId']>
     readonly saveMode: UnwrapRef<typeof import('./composables/mode')['saveMode']>
     readonly saveNetworkConfig: UnwrapRef<typeof import('./composables/backend')['saveNetworkConfig']>
+    readonly saveSharedNodes: UnwrapRef<typeof import('./composables/shared_nodes')['saveSharedNodes']>
+    readonly saveSharedNodesEnabled: UnwrapRef<typeof import('./composables/shared_nodes')['saveSharedNodesEnabled']>
     readonly saveVpnTileStoppedInstanceIds: UnwrapRef<typeof import('./composables/config')['saveVpnTileStoppedInstanceIds']>
     readonly sendConfigs: UnwrapRef<typeof import('./composables/backend')['sendConfigs']>
     readonly setActivePinia: UnwrapRef<typeof import('pinia')['setActivePinia']>
