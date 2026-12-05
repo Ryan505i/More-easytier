@@ -119,6 +119,9 @@ home:
   shared_node_remove: 删除 {host}
   shared_node_restore: 恢复内置节点
   shared_node_mine: 我的节点
+  long_code_absolute_toggle: 用绝对时刻（推荐，粘贴慢也没关系）
+  long_code_absolute_hint: 填你手机上的时间，双方都在这个时刻发包。留足时间让对方复制，但超过 5 分钟的码会被拒绝。
+  long_code_bad_time: 时间格式不对，请重新选一个时刻
   long_code_entry: 长码（不依赖服务器）
   long_code_back: 返回
   long_code_intro: 长码不经过任何服务器：你把自己的地址和约定时刻编成一段文字，用任何方式发给对方，双方到点同时发包。共享节点都连不上时，这是唯一的路。
@@ -133,7 +136,7 @@ home:
   long_code_private_ip_hint: 只有双方在同一局域网时才有用，同网段会优先走这条。
   long_code_delay: 约定多久后开始
   long_code_secs: "{n} 秒"
-  long_code_delay_hint: 超时 {max} 分钟的码会被拒绝，留给对方复制的时间不要超过这个数。
+  long_code_delay_hint: 倒计时从生成这一刻算起，对方复制得慢就会过期。赶时间的话改用绝对时刻。
   long_code_make: 生成
   long_code_left: "还有 {left}"
   long_code_expired: 已过期

@@ -191,9 +191,17 @@ enum LongCodeSubCommand {
         #[arg(
             long,
             default_value = "90",
+            conflicts_with = "at",
             help = "seconds from now until a peer should start sending"
         )]
         delay: i64,
+        #[arg(
+            long,
+            value_name = "RFC3339",
+            conflicts_with = "delay",
+            help = "absolute instant to start sending, e.g. 2026-12-05T21:30:00Z or 2026-12-05T21:30:00+08:00"
+        )]
+        at: Option<String>,
     },
     /// Read a code a peer sent, describing it without acting on it
     Parse {
@@ -3926,8 +3934,16 @@ fn handle_long_code(args: &LongCodeArgs) -> Result<(), Error> {
             port,
             private_ip,
             delay,
+            at,
         } => {
-            let punch_at_ms = unix_millis() + delay * 1000;
+            // A delay is measured from now, so it is only as good as the moment
+            // it was written: whoever spends minutes copying the code arrives
+            // after the window shut. An absolute instant survives that, because
+            // it names the same moment on both clocks however late it is read.
+            let punch_at_ms = match at {
+                Some(at) => parse_absolute_ms(at)?,
+                None => unix_millis() + delay * 1000,
+            };
             let private_addr = private_ip.map(|ip| SocketAddrV4::new(ip, *port));
             let code = LongCode::new(
                 SocketAddrV4::new(*public_ip, *port),
@@ -3954,6 +3970,21 @@ fn unix_millis() -> i64 {
         .duration_since(std::time::UNIX_EPOCH)
         .map(|elapsed| elapsed.as_millis() as i64)
         .unwrap_or_default()
+}
+
+/// An instant written the way a person plans a meeting, read as epoch
+/// milliseconds so it can sit in a code next to a delay-derived one.
+///
+/// An offset is required rather than assumed: a bare local time would mean
+/// different moments on the two devices, and the whole point of a code is that
+/// both sides read the same instant.
+fn parse_absolute_ms(text: &str) -> Result<i64, Error> {
+    let parsed = chrono::DateTime::parse_from_rfc3339(text.trim()).map_err(|e| {
+        Error::from(anyhow::anyhow!(
+            "absolute time must be RFC 3339 with an offset, e.g. 2026-12-05T21:30:00+08:00: {e}"
+        ))
+    })?;
+    Ok(parsed.timestamp_millis())
 }
 
 #[tokio::main]

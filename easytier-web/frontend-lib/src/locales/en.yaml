@@ -119,6 +119,9 @@ home:
   shared_node_remove: "Remove {host}"
   shared_node_restore: Restore built-in nodes
   shared_node_mine: My node
+  long_code_absolute_toggle: "Use a clock time (recommended; a slow copy is fine)"
+  long_code_absolute_hint: "Pick a time on your own phone and both sides send at that moment. Leave enough time for the other side to copy it."
+  long_code_bad_time: "That is not a time; pick one again"
   long_code_entry: "Long code (no server)"
   long_code_back: Back
   long_code_intro: "A long code involves no server at all: this device compresses its address and an agreed instant into a piece of text you send however you like, and both sides send packets at that moment. When no shared node is reachable, this is the only way through."
@@ -133,7 +136,7 @@ home:
   long_code_private_ip_hint: "Only useful when both sides are on the same LAN; that path is tried first."
   long_code_delay: "Send after"
   long_code_secs: "{n}s"
-  long_code_delay_hint: "A code older than {max} minutes is refused, so leave the other side no more than that to copy it."
+  long_code_delay_hint: "The countdown starts now, so a slow copy expires before it arrives. Use a clock time when that matters."
   long_code_make: Make
   long_code_left: "{left} left"
   long_code_expired: Expired

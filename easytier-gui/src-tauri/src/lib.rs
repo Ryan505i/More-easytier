@@ -680,17 +680,27 @@ fn unix_millis() -> i64 {
 }
 
 /// Make a long code describing where this device can be reached.
+///
+/// Either `delay_secs` or `at_ms` decides the instant. A delay is measured from
+/// now, so it only holds for as long as it took to write it down; an absolute
+/// instant names the same moment on both clocks however late it is read, which
+/// is what makes arranging a meeting over a chat app possible.
 #[tauri::command]
 fn make_long_code(
     secret: String,
     public_ip: std::net::Ipv4Addr,
     port: u16,
     private_ip: Option<std::net::Ipv4Addr>,
-    delay_secs: i64,
+    delay_secs: Option<i64>,
+    at_ms: Option<i64>,
 ) -> Result<LongCodeFacts, String> {
     use easytier_core::connectivity::hole_punch::long_code::LongCode;
 
-    let punch_at_ms = unix_millis() + delay_secs.saturating_mul(1000);
+    let punch_at_ms = match (at_ms, delay_secs) {
+        (Some(at), _) => at,
+        (None, Some(delay)) => unix_millis() + delay.saturating_mul(1000),
+        (None, None) => unix_millis(),
+    };
     let private_addr = private_ip.map(|ip| SocketAddrV4::new(ip, port));
     let code = LongCode::new(SocketAddrV4::new(public_ip, port), private_addr, punch_at_ms);
 

@@ -21,12 +21,22 @@ export interface LongCodeFacts {
   private_addr?: string | null
 }
 
+/// How the instant is decided: counting down from now, or naming a clock time.
+///
+/// A delay is only good for as long as it took to write the code down; whoever
+/// spends minutes copying it arrives after the window shut. An absolute instant
+/// names the same moment on both devices however late it is read, which is what
+/// makes it possible to agree on a time over a chat app at all.
+export type PunchWhen =
+  | { kind: 'delay', seconds: number }
+  | { kind: 'absolute', epochMs: number }
+
 export interface MakeLongCodeRequest {
   secret: string
   publicIp: string
   port: number
   privateIp?: string
-  delaySecs: number
+  when: PunchWhen
 }
 
 /// Fifteen minutes of headroom. A code is a meeting invitation, not a standing
@@ -45,8 +55,36 @@ export function makeLongCode(request: MakeLongCodeRequest): Promise<LongCodeFact
     publicIp: request.publicIp,
     port: request.port,
     privateIp: request.privateIp || null,
-    delaySecs: request.delaySecs,
+    delaySecs: request.when.kind === 'delay' ? request.when.seconds : null,
+    atMs: request.when.kind === 'absolute' ? request.when.epochMs : null,
   })
+}
+
+/// What a local clock reading means as an instant, or `undefined` when the text
+/// is not a time.
+///
+/// `datetime-local` hands back "2026-12-05T21:30" with no zone, meaning the
+/// reader's own clock. That is the right reading: a person typing a time on
+/// their phone means their wall clock, and converting to epoch here keeps the
+/// absolute value independent of which side reads it.
+export function localInputToEpochMs(text: string): number | undefined {
+  const trimmed = text.trim()
+  if (!trimmed)
+    return undefined
+  const parsed = new Date(trimmed)
+  // The browser fills a missing zone from local time; an unparsable string
+  // produces an invalid date rather than a throw.
+  if (Number.isNaN(parsed.getTime()))
+    return undefined
+  return parsed.getTime()
+}
+
+/// A local `datetime-local` value for a moment `minutes` from now, so the picker
+/// opens somewhere sensible instead of empty.
+export function localInputValue(epochMs: number): string {
+  const date = new Date(epochMs)
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
 export function readLongCode(code: string, secret: string): Promise<LongCodeFacts> {

@@ -7,9 +7,11 @@ import {
   countdown,
   DEFAULT_DELAY_SECS,
   isUsable,
+  localInputToEpochMs,
+  localInputValue,
   type LongCodeFacts,
   makeLongCode,
-  MAX_CLOCK_DRIFT_MS,
+  type PunchWhen,
   readLongCode,
 } from '../composables/long_code'
 
@@ -38,6 +40,12 @@ const publicIp = ref('')
 const port = ref('11010')
 const privateIp = ref('')
 const delaySecs = ref(DEFAULT_DELAY_SECS)
+
+/// Whether the instant is a countdown or a clock time. A countdown fails when
+/// the code is copied slowly -- by the time it arrives the window has shut --
+/// so a clock time is offered for anyone arranging a meeting in advance.
+const useAbsolute = ref(false)
+const absoluteAt = ref(localInputValue(Date.now() + DEFAULT_DELAY_SECS * 1000))
 
 const made = ref<LongCodeFacts | undefined>(undefined)
 const pastedCode = ref('')
@@ -90,6 +98,18 @@ async function show() {
     failure.value = t('home.long_code_need_secret')
     return
   }
+  let when: PunchWhen
+  if (useAbsolute.value) {
+    const epochMs = localInputToEpochMs(absoluteAt.value)
+    if (epochMs === undefined) {
+      failure.value = t('home.long_code_bad_time')
+      return
+    }
+    when = { kind: 'absolute', epochMs }
+  }
+  else {
+    when = { kind: 'delay', seconds: delaySecs.value }
+  }
   busy.value = true
   failure.value = ''
   try {
@@ -98,7 +118,7 @@ async function show() {
       publicIp: publicIp.value.trim(),
       port: Number(port.value) || 11010,
       privateIp: privateIp.value.trim() || undefined,
-      delaySecs: delaySecs.value,
+      when,
     })
   }
   catch (e: unknown) {
@@ -179,15 +199,34 @@ const delayOptions = [60, 90, 120, 180]
         <small class="text-xs text-surface-500">{{ t('home.long_code_private_ip_hint') }}</small>
       </div>
 
-      <div class="flex flex-col gap-1">
-        <label>{{ t('home.long_code_delay') }}</label>
-        <div class="flex gap-2">
-          <Button
-            v-for="secs in delayOptions" :key="secs" :label="t('home.long_code_secs', { n: secs })"
-            size="small" :severity="delaySecs === secs ? undefined : 'secondary'" @click="delaySecs = secs"
-          />
+      <div class="flex flex-col gap-2">
+        <label class="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox" :checked="useAbsolute" class="accent-primary"
+            @change="useAbsolute = ($event.target as HTMLInputElement).checked"
+          >
+          <span>{{ t('home.long_code_absolute_toggle') }}</span>
+        </label>
+
+        <!-- A countdown starts when the code is written, so a slow copy ruins it;
+             a clock time means the same moment no matter when it is read. -->
+        <div v-if="!useAbsolute" class="flex flex-col gap-2">
+          <div class="flex gap-2">
+            <Button
+              v-for="secs in delayOptions" :key="secs" :label="t('home.long_code_secs', { n: secs })"
+              size="small" :severity="delaySecs === secs ? undefined : 'secondary'" @click="delaySecs = secs"
+            />
+          </div>
+          <small class="text-xs text-surface-500">{{ t('home.long_code_delay_hint') }}</small>
         </div>
-        <small class="text-xs text-surface-500">{{ t('home.long_code_delay_hint', { max: MAX_CLOCK_DRIFT_MS / 60000 }) }}</small>
+
+        <div v-else class="flex flex-col gap-2">
+          <input
+            v-model="absoluteAt" type="datetime-local"
+            class="w-full rounded border border-surface-300 p-2 text-sm"
+          >
+          <small class="text-xs text-surface-500">{{ t('home.long_code_absolute_hint') }}</small>
+        </div>
       </div>
 
       <Button

@@ -11,6 +11,7 @@ declare global {
   const EffectScope: typeof import('vue')['EffectScope']
   const INVITE_LABELS: typeof import('./composables/invite')['INVITE_LABELS']
   const MAX_CLOCK_DRIFT_MS: typeof import('./composables/long_code')['MAX_CLOCK_DRIFT_MS']
+  const MAX_USEFUL_LEAD_MS: typeof import('./composables/long_code')['MAX_USEFUL_LEAD_MS']
   const MenuItemExit: typeof import('./composables/tray')['MenuItemExit']
   const MenuItemShow: typeof import('./composables/tray')['MenuItemShow']
   const acceptHMRUpdate: typeof import('pinia')['acceptHMRUpdate']
@@ -67,6 +68,8 @@ declare global {
   const loadSharedNodes: typeof import('./composables/shared_nodes')['loadSharedNodes']
   const loadSharedNodesEnabled: typeof import('./composables/shared_nodes')['loadSharedNodesEnabled']
   const loadVpnTileStoppedInstanceIds: typeof import('./composables/config')['loadVpnTileStoppedInstanceIds']
+  const localInputToEpochMs: typeof import('./composables/long_code')['localInputToEpochMs']
+  const localInputValue: typeof import('./composables/long_code')['localInputValue']
   const looksLikeInvite: typeof import('./composables/invite')['looksLikeInvite']
   const makeLongCode: typeof import('./composables/long_code')['makeLongCode']
   const managementWarningDetails: typeof import('./composables/management_status')['managementWarningDetails']
@@ -233,6 +236,8 @@ declare module 'vue' {
     readonly loadSharedNodes: UnwrapRef<typeof import('./composables/shared_nodes')['loadSharedNodes']>
     readonly loadSharedNodesEnabled: UnwrapRef<typeof import('./composables/shared_nodes')['loadSharedNodesEnabled']>
     readonly loadVpnTileStoppedInstanceIds: UnwrapRef<typeof import('./composables/config')['loadVpnTileStoppedInstanceIds']>
+    readonly localInputToEpochMs: UnwrapRef<typeof import('./composables/long_code')['localInputToEpochMs']>
+    readonly localInputValue: UnwrapRef<typeof import('./composables/long_code')['localInputValue']>
     readonly looksLikeInvite: UnwrapRef<typeof import('./composables/invite')['looksLikeInvite']>
     readonly makeLongCode: UnwrapRef<typeof import('./composables/long_code')['makeLongCode']>
     readonly managementWarningDetails: UnwrapRef<typeof import('./composables/management_status')['managementWarningDetails']>
