@@ -1,0 +1,86 @@
+name: Build Windows EXE
+
+# A stripped copy of gui.yml that builds one target: the Windows installer.
+#
+# Why a separate workflow rather than reusing GUI Build: that one fans out over
+# seven targets, requires local macOS signing secrets that only the upstream
+# project holds, and uploads to an Aliyun bucket. None of that is needed to get
+# a usable .exe, and any of it failing would stop the run.
+#
+# The build itself is unchanged -- same prepare-build action, same tauri-action,
+# same arguments -- so this produces what upstream would, for one platform.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build-windows:
+    name: Windows x86_64
+    runs-on: windows-latest
+    env:
+      TARGET: x86_64-pc-windows-msvc
+      GUI_TARGET: x86_64-pc-windows-msvc
+      ARTIFACT_NAME: windows-x86_64
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Prepare build environment
+        uses: ./.github/actions/prepare-build
+        with:
+          target: ${{ env.TARGET }}
+          gui: true
+          pnpm: true
+          pnpm-build-filter: easytier-gui...
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          prefix-key: ""
+          shared-key: gui-release-${{ env.GUI_TARGET }}
+          cache-targets: "true"
+
+      # The core ships prebuilt DLLs for the tun/socket layers on Windows.
+      - name: Copy the DLLs this target loads
+        run: |
+          case $TARGET in
+              x86_64*)  ARCH_DIR=x86_64 ;;
+              i686*)    ARCH_DIR=i686 ;;
+              aarch64*) ARCH_DIR=arm64 ;;
+          esac
+          if [[ -n "$ARCH_DIR" ]]; then
+              find "./easytier/third_party/${ARCH_DIR}" -maxdepth 1 -type f \( -name "*.dll" -o -name "*.sys" \) -exec cp {} ./easytier-gui/src-tauri/ \;
+          fi
+
+      - name: Build the installer
+        # Only NSIS is requested. `bundle.targets` is "all", which also wants
+        # WiX for an MSI; asking for one keeps a single bundler in the path.
+        uses: tauri-apps/tauri-action@v0
+        with:
+          projectPath: ./easytier-gui
+          args: --verbose --target ${{ env.GUI_TARGET }} --bundles nsis
+
+      - name: Collect the installer
+        run: |
+          mkdir -p ./artifacts
+          mv ./target/$GUI_TARGET/release/bundle/nsis/*.exe ./artifacts/
+          ls -l ./artifacts/
+
+      - name: Upload the installer
+        uses: actions/upload-artifact@v5
+        with:
+          name: easytier-gui-${{ env.ARTIFACT_NAME }}
+          path: ./artifacts/*
+          if-no-files-found: error
+          retention-days: 7
