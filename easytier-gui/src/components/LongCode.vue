@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import type { Api } from 'easytier-frontend-lib'
 import { writeText } from '@tauri-apps/plugin-clipboard-manager'
 import { Button, InputText, Message, Tag } from 'primevue'
-import { computed, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   countdown,
@@ -15,6 +16,7 @@ import {
   type PunchWhen,
   readLongCode,
 } from '../composables/long_code'
+import { describesThisDevice, probeBestEndpoint } from '../composables/own_endpoint'
 
 /**
  * The long code page: the way two nodes meet with no third party at all.
@@ -25,7 +27,13 @@ import {
  * where it is and when to send, the text goes over any chat app, and both send
  * at that instant. Nothing but the two people is involved.
  */
-const props = defineProps<{ secret: string }>()
+const props = defineProps<{
+  secret: string
+  /// Used to read this device's own address. Without it the fields stay manual.
+  api?: Api.RemoteClient
+  /// The instance the user just made, tried first when probing.
+  preferredInstanceId?: string
+}>()
 
 const emit = defineEmits<{ (e: 'back'): void }>()
 
@@ -54,6 +62,50 @@ const pastedCode = ref('')
 /// from a running network, so this needs one to exist already.
 const instanceId = ref('')
 const punching = ref(false)
+/// Whether this device's own address has been read from the running network.
+const probing = ref(false)
+/// Why the probe found nothing, so the page can say it rather than stay blank.
+const probeNote = ref('')
+
+/// Read where this device is reachable, so a code does not need it typed in.
+///
+/// The values already exist inside the core; asking for them by hand is how a
+/// code ends up pointing at a typo, and the guided card does not show them at all.
+async function probe() {
+  if (!props.api)
+    return
+  probing.value = true
+  probeNote.value = ''
+  try {
+    const probed = await probeBestEndpoint(props.api, props.preferredInstanceId)
+    if (!probed) {
+      probeNote.value = t('home.long_code_probe_none')
+      return
+    }
+    instanceId.value = probed.instanceId
+    port.value = String(probed.port)
+    if (probed.privateIp)
+      privateIp.value = probed.privateIp
+    if (describesThisDevice(probed)) {
+      publicIp.value = probed.publicIp
+    }
+    else {
+      // The instance answered but no STUN server has replied yet; the address
+      // field stays empty rather than being filled with 0.0.0.0.
+      probeNote.value = t('home.long_code_probe_pending')
+    }
+  }
+  catch {
+    probeNote.value = t('home.long_code_probe_failed')
+  }
+  finally {
+    probing.value = false
+  }
+}
+
+onMounted(() => {
+  void probe()
+})
 /// undefined until a punch has been attempted, so a first click is not an error.
 const punched = ref<boolean | undefined>(undefined)
 const parsed = ref<LongCodeFacts | undefined>(undefined)
@@ -211,9 +263,16 @@ const delayOptions = [60, 90, 120, 180]
     <!-- Making a code: this side says where it is and when to send. -->
     <template v-if="mode === 'show'">
       <div class="flex flex-col gap-2">
-        <label for="lc-public">{{ t('home.long_code_public_ip') }}</label>
+        <div class="flex items-center justify-between gap-2">
+          <label for="lc-public">{{ t('home.long_code_public_ip') }}</label>
+          <Button
+            v-if="props.api" :label="t('home.long_code_probe')" icon="pi pi-refresh" text size="small"
+            :loading="probing" @click="probe"
+          />
+        </div>
         <InputText id="lc-public" v-model="publicIp" :placeholder="t('home.long_code_public_ip_ph')" />
-        <small class="text-xs text-surface-500">{{ t('home.long_code_public_ip_hint') }}</small>
+        <small v-if="probeNote" class="text-xs text-amber-600">{{ probeNote }}</small>
+        <small v-else class="text-xs text-surface-500">{{ t('home.long_code_public_ip_hint') }}</small>
       </div>
 
       <div class="flex flex-col gap-2">

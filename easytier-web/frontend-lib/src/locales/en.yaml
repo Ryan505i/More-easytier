@@ -129,6 +129,10 @@ home:
   long_code_punching: "Punching, waiting out the window…"
   long_code_punched: "Punch packets sent. Check the peer table to see whether it connected; a miss usually means the other side was not sending at the same instant, or the NAT refused."
   long_code_punch_failed: "The window closed without a link. Check that the other side was punching at the same instant; if both NATs refuse, use a shared node."
+  long_code_probe: "Detect"
+  long_code_probe_none: "No network is running; create one first"
+  long_code_probe_pending: "Network found, but the public address has not been detected yet; try again in a few seconds"
+  long_code_probe_failed: "Detection failed; the field can be filled in by hand"
   long_code_entry: "Long code (no server)"
   long_code_back: Back
   long_code_intro: "A long code involves no server at all: this device compresses its address and an agreed instant into a piece of text you send however you like, and both sides send packets at that moment. When no shared node is reachable, this is the only way through."

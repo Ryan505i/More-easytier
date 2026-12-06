@@ -32,10 +32,12 @@ declare global {
   const defineComponent: typeof import('vue')['defineComponent']
   const defineStore: typeof import('pinia')['defineStore']
   const deleteNetworkInstance: typeof import('./composables/backend')['deleteNetworkInstance']
+  const describesThisDevice: typeof import('./composables/own_endpoint')['describesThisDevice']
   const dialsACarrier: typeof import('./composables/shared_nodes')['dialsACarrier']
   const displayPeerAddr: typeof import('./composables/invite')['displayPeerAddr']
   const effectScope: typeof import('vue')['effectScope']
   const executeVpnTileAction: typeof import('./composables/mobile_vpn_tile')['executeVpnTileAction']
+  const firstPrivateIpv4: typeof import('./composables/own_endpoint')['firstPrivateIpv4']
   const generateMenuItem: typeof import('./composables/tray')['generateMenuItem']
   const generateNetworkConfig: typeof import('./composables/backend')['generateNetworkConfig']
   const getActivePinia: typeof import('pinia')['getActivePinia']
@@ -60,9 +62,11 @@ declare global {
   const isReadonly: typeof import('vue')['isReadonly']
   const isRef: typeof import('vue')['isRef']
   const isUsable: typeof import('./composables/long_code')['isUsable']
+  const isUsablePublicIp: typeof import('./composables/own_endpoint')['isUsablePublicIp']
   const isWebClientConnected: typeof import('./composables/backend')['isWebClientConnected']
   const listNetworkInstanceIds: typeof import('./composables/backend')['listNetworkInstanceIds']
   const listenGlobalEvents: typeof import('./composables/event')['listenGlobalEvents']
+  const listenerPort: typeof import('./composables/own_endpoint')['listenerPort']
   const loadLastNetworkInstanceId: typeof import('./composables/config')['loadLastNetworkInstanceId']
   const loadMode: typeof import('./composables/mode')['loadMode']
   const loadSharedNodes: typeof import('./composables/shared_nodes')['loadSharedNodes']
@@ -107,6 +111,8 @@ declare global {
   const parseStoredConfigs: typeof import('./composables/backend')['parseStoredConfigs']
   const pickSharedNodes: typeof import('./composables/shared_nodes')['pickSharedNodes']
   const prepareVpnService: typeof import('./composables/mobile_vpn')['prepareVpnService']
+  const probeBestEndpoint: typeof import('./composables/own_endpoint')['probeBestEndpoint']
+  const probeOwnEndpoint: typeof import('./composables/own_endpoint')['probeOwnEndpoint']
   const provide: typeof import('vue')['provide']
   const punchLongCode: typeof import('./composables/long_code')['punchLongCode']
   const reactive: typeof import('vue')['reactive']
@@ -201,10 +207,12 @@ declare module 'vue' {
     readonly defineComponent: UnwrapRef<typeof import('vue')['defineComponent']>
     readonly defineStore: UnwrapRef<typeof import('pinia')['defineStore']>
     readonly deleteNetworkInstance: UnwrapRef<typeof import('./composables/backend')['deleteNetworkInstance']>
+    readonly describesThisDevice: UnwrapRef<typeof import('./composables/own_endpoint')['describesThisDevice']>
     readonly dialsACarrier: UnwrapRef<typeof import('./composables/shared_nodes')['dialsACarrier']>
     readonly displayPeerAddr: UnwrapRef<typeof import('./composables/invite')['displayPeerAddr']>
     readonly effectScope: UnwrapRef<typeof import('vue')['effectScope']>
     readonly executeVpnTileAction: UnwrapRef<typeof import('./composables/mobile_vpn_tile')['executeVpnTileAction']>
+    readonly firstPrivateIpv4: UnwrapRef<typeof import('./composables/own_endpoint')['firstPrivateIpv4']>
     readonly generateMenuItem: UnwrapRef<typeof import('./composables/tray')['generateMenuItem']>
     readonly generateNetworkConfig: UnwrapRef<typeof import('./composables/backend')['generateNetworkConfig']>
     readonly getActivePinia: UnwrapRef<typeof import('pinia')['getActivePinia']>
@@ -229,9 +237,11 @@ declare module 'vue' {
     readonly isReadonly: UnwrapRef<typeof import('vue')['isReadonly']>
     readonly isRef: UnwrapRef<typeof import('vue')['isRef']>
     readonly isUsable: UnwrapRef<typeof import('./composables/long_code')['isUsable']>
+    readonly isUsablePublicIp: UnwrapRef<typeof import('./composables/own_endpoint')['isUsablePublicIp']>
     readonly isWebClientConnected: UnwrapRef<typeof import('./composables/backend')['isWebClientConnected']>
     readonly listNetworkInstanceIds: UnwrapRef<typeof import('./composables/backend')['listNetworkInstanceIds']>
     readonly listenGlobalEvents: UnwrapRef<typeof import('./composables/event')['listenGlobalEvents']>
+    readonly listenerPort: UnwrapRef<typeof import('./composables/own_endpoint')['listenerPort']>
     readonly loadLastNetworkInstanceId: UnwrapRef<typeof import('./composables/config')['loadLastNetworkInstanceId']>
     readonly loadMode: UnwrapRef<typeof import('./composables/mode')['loadMode']>
     readonly loadSharedNodes: UnwrapRef<typeof import('./composables/shared_nodes')['loadSharedNodes']>
@@ -276,6 +286,8 @@ declare module 'vue' {
     readonly parseStoredConfigs: UnwrapRef<typeof import('./composables/backend')['parseStoredConfigs']>
     readonly pickSharedNodes: UnwrapRef<typeof import('./composables/shared_nodes')['pickSharedNodes']>
     readonly prepareVpnService: UnwrapRef<typeof import('./composables/mobile_vpn')['prepareVpnService']>
+    readonly probeBestEndpoint: UnwrapRef<typeof import('./composables/own_endpoint')['probeBestEndpoint']>
+    readonly probeOwnEndpoint: UnwrapRef<typeof import('./composables/own_endpoint')['probeOwnEndpoint']>
     readonly provide: UnwrapRef<typeof import('vue')['provide']>
     readonly punchLongCode: UnwrapRef<typeof import('./composables/long_code')['punchLongCode']>
     readonly reactive: UnwrapRef<typeof import('vue')['reactive']>

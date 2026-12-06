@@ -621,7 +621,7 @@ const configServerConnectionStatus = computed(() => {
       :api="remoteClient" @created="onHomeCreated" @advanced="openAdvanced" @details="openAdvanced"
       @error="onHomeError" @longcode="openLongCode" />
     <LongCode v-else-if="clientRunning && showLongCode" class="flex-1 overflow-y-auto" :secret="longCodeSecret"
-      @back="showLongCode = false" />
+      :api="remoteClient" :preferred-instance-id="instanceId" @back="showLongCode = false" />
     <RemoteManagement v-else-if="clientRunning" class="flex-1 overflow-y-auto" :api="remoteClient"
       :pause-auto-refresh="isModeSaving" v-model:instance-id="instanceId" />
     <div v-else class="empty-state flex-1 flex flex-col items-center py-12">

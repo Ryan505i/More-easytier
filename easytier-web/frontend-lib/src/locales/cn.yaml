@@ -129,6 +129,10 @@ home:
   long_code_punching: 打洞中，等窗口结束…
   long_code_punched: 已发出打洞包。连上没有看对端表；没连上通常是对方没在同一时刻打洞，或者 NAT 不放行。
   long_code_punch_failed: 窗口内没打通。确认对方也在同一时刻打洞，或双方 NAT 都不放行时改用共享节点。
+  long_code_probe: 自动探测
+  long_code_probe_none: 没有运行中的网络，先建一个网络再回来
+  long_code_probe_pending: 已找到网络，但还没探测到公网地址，等几秒再点一次
+  long_code_probe_failed: 探测失败，可以手动填写
   long_code_entry: 长码（不依赖服务器）
   long_code_back: 返回
   long_code_intro: 长码不经过任何服务器：你把自己的地址和约定时刻编成一段文字，用任何方式发给对方，双方到点同时发包。共享节点都连不上时，这是唯一的路。
