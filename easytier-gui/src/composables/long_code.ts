@@ -91,6 +91,15 @@ export function readLongCode(code: string, secret: string): Promise<LongCodeFact
   return invoke('read_long_code', { code, secret })
 }
 
+/// Punch at the address in a peer's code, on a running network instance.
+///
+/// Separate from reading a code: reading only reports what the code says, while
+/// this sends packets. It resolves when the window closes or the two sides meet,
+/// and it does not involve any shared node.
+export function punchLongCode(instanceId: string, code: string, secret: string): Promise<boolean> {
+  return invoke('punch_long_code', { instanceId, code, secret })
+}
+
 /// Milliseconds until a code's instant, negative once it has passed.
 export function msUntil(punchAtMs: number, nowMs: number = Date.now()): number {
   return punchAtMs - nowMs

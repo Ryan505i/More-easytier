@@ -712,6 +712,55 @@ fn make_long_code(
     })
 }
 
+/// Punch at the address in a peer's long code.
+///
+/// This is the one connection path that never asks anybody where the peer is:
+/// the address came over a chat, both sides send during the same window, and
+/// each gateway lets the other in because both have sent. Nothing here talks to
+/// a shared node, which is the point -- a code exists for when none is reachable.
+#[tauri::command]
+async fn punch_long_code(instance_id: String, code: String, secret: String) -> Result<bool, String> {
+    use easytier_core::connectivity::hole_punch::long_code::LongCode;
+
+    let parsed = LongCode::from_text(&code, secret.as_bytes(), unix_millis())
+        .map_err(|e| e.to_string())?;
+
+    let instance_id = Uuid::parse_str(&instance_id).map_err(|e| e.to_string())?;
+    let Some(instance_manager) = INSTANCE_MANAGER.read().await.clone() else {
+        return Err("punching a long code is not supported in remote mode".to_string());
+    };
+    let instance = instance_manager
+        .instance(instance_id)
+        .ok_or_else(|| "that network instance is not running".to_string())?;
+
+    instance
+        .punch_long_code(parsed.public_addr, parsed.punch_at_ms)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+/// Punch at a peer's code and report whether the link came up.
+#[tauri::command]
+async fn punch_long_code_status(instance_id: String, code: String, secret: String) -> Result<bool, String> {
+    use easytier_core::connectivity::hole_punch::long_code::LongCode;
+
+    let parsed = LongCode::from_text(&code, secret.as_bytes(), unix_millis())
+        .map_err(|e| e.to_string())?;
+
+    let instance_id = Uuid::parse_str(&instance_id).map_err(|e| e.to_string())?;
+    let Some(instance_manager) = INSTANCE_MANAGER.read().await.clone() else {
+        return Err("punching a long code is not supported in remote mode".to_string());
+    };
+    let instance = instance_manager
+        .instance(instance_id)
+        .ok_or_else(|| "that network instance is not running".to_string())?;
+
+    instance
+        .punch_long_code(parsed.public_addr, parsed.punch_at_ms)
+        .await
+        .map_err(|e| e.to_string())
+}
+
 /// Read a long code a peer sent, without acting on it.
 ///
 /// The secret is the network secret, so a code only decodes for a member of the
@@ -1166,6 +1215,7 @@ pub fn run_gui() -> std::process::ExitCode {
             update_user_tray,
             make_long_code,
             read_long_code,
+            punch_long_code,
         ])
         .on_window_event(|_win, event| match event {
             #[cfg(not(target_os = "android"))]

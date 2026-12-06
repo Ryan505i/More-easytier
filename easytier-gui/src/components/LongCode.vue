@@ -11,6 +11,7 @@ import {
   localInputValue,
   type LongCodeFacts,
   makeLongCode,
+  punchLongCode,
   type PunchWhen,
   readLongCode,
 } from '../composables/long_code'
@@ -49,6 +50,12 @@ const absoluteAt = ref(localInputValue(Date.now() + DEFAULT_DELAY_SECS * 1000))
 
 const made = ref<LongCodeFacts | undefined>(undefined)
 const pastedCode = ref('')
+/// The instance to punch on. A code describes an address, but packets must come
+/// from a running network, so this needs one to exist already.
+const instanceId = ref('')
+const punching = ref(false)
+/// undefined until a punch has been attempted, so a first click is not an error.
+const punched = ref<boolean | undefined>(undefined)
 const parsed = ref<LongCodeFacts | undefined>(undefined)
 const busy = ref(false)
 const failure = ref('')
@@ -153,6 +160,27 @@ async function copy(text: string) {
   await writeText(text)
   copied.value = true
   window.setTimeout(() => (copied.value = false), 2000)
+}
+
+/// Punch at the address in the parsed code. This is the step that actually
+/// connects: reading a code sends nothing, and a code only helps if both sides
+/// send during the same window.
+async function punch() {
+  if (!parsed.value || !instanceId.value.trim())
+    return
+  busy.value = true
+  failure.value = ''
+  punching.value = true
+  try {
+    punched.value = await punchLongCode(instanceId.value.trim(), pastedCode.value.trim(), props.secret)
+  }
+  catch (e: unknown) {
+    failure.value = String(e)
+  }
+  finally {
+    busy.value = false
+    punching.value = false
+  }
 }
 
 const delayOptions = [60, 90, 120, 180]
@@ -277,6 +305,18 @@ const delayOptions = [60, 90, 120, 180]
         <div v-if="parsed.private_addr" class="text-sm">
           <span class="text-surface-500">{{ t('home.long_code_peer_private') }}: </span>{{ parsed.private_addr }}
         </div>
+        <div class="flex flex-col gap-1">
+          <label for="lc-instance">{{ t('home.long_code_instance') }}</label>
+          <InputText id="lc-instance" v-model="instanceId" :placeholder="t('home.long_code_instance_ph')" />
+          <small class="text-xs text-surface-500">{{ t('home.long_code_instance_hint') }}</small>
+        </div>
+
+        <Button
+          :label="punching ? t('home.long_code_punching') : t('home.long_code_punch')"
+          icon="pi pi-bolt" :loading="punching" :disabled="!instanceId.trim() || punching" @click="punch"
+        />
+        <small v-if="punched" class="text-xs text-green-600">{{ t('home.long_code_punched') }}</small>
+        <small v-else-if="punched === false" class="text-xs text-red-500">{{ t('home.long_code_punch_failed') }}</small>
         <small class="text-xs text-surface-500">{{ t('home.long_code_parse_hint') }}</small>
       </div>
     </template>

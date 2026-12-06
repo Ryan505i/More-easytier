@@ -1,5 +1,6 @@
 mod binding;
 mod client;
+mod long_code_punch;
 mod common;
 mod connector;
 mod punch_listener;
@@ -10,6 +11,7 @@ mod socket_array;
 mod task;
 
 pub(crate) use binding::CoreUdpHolePunchService;
+pub(crate) use long_code_punch::punch_to_addr;
 pub(crate) use client::{
     UdpBothEasySymPunchClient, UdpHolePunchClientError, UdpSymToConePunchClient, punch_cone_to_cone,
 };

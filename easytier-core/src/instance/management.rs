@@ -55,6 +55,29 @@ where
             .unwrap_or_default()
     }
 
+    /// Punch at an address a person carried over out of band.
+    ///
+    /// Returns once the window closes, or as soon as the two sides meet. The
+    /// caller learns the outcome from the peer table rather than from a return
+    /// value: a punched link becomes an ordinary peer.
+    pub async fn punch_long_code(
+        &self,
+        peer: std::net::SocketAddrV4,
+        punch_at_ms: i64,
+    ) -> anyhow::Result<bool> {
+        let service = self
+            .udp_hole_punch
+            .as_ref()
+            .ok_or_else(|| anyhow::anyhow!("this instance has no UDP hole punch path"))?;
+
+        let window = crate::connectivity::hole_punch::long_code::LongCode::new(
+            peer, None, punch_at_ms,
+        )
+        .punch_window();
+
+        service.punch_long_code(peer, window).await
+    }
+
     pub fn running_listeners(&self) -> Vec<Url> {
         self.running_listeners.running_listeners()
     }

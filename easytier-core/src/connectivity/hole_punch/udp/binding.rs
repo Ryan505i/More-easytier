@@ -29,7 +29,8 @@ use crate::{
 
 use super::{
     ProtocolUdpHolePunchTransportSink, UdpHolePunchConnector, UdpHolePunchPeerSource,
-    UdpHolePunchRuntime, UdpPunchAcceptor, UdpPunchListener, UdpPunchSocket, UdpResolvedPublicAddr,
+    UdpHolePunchRuntime, UdpHolePunchTransportSink as _, UdpPunchAcceptor, UdpPunchListener,
+    UdpPunchSocket, UdpResolvedPublicAddr,
     UdpSymPunchLock,
     rpc::{PeerRpcUdpHolePunchSignaling, UdpHolePunchRpcEndpoint, UdpHolePunchRpcSource},
 };
@@ -120,6 +121,10 @@ where
     server: Arc<CoreUdpHolePunchEndpoint<H, P>>,
     client: CoreUdpHolePunchConnector<H, P>,
     peer_source: Arc<P>,
+    /// Kept so a punch at an address carried by hand can bind a socket and
+    /// connect, which is the one path that must not go through the server.
+    runtime: Arc<CoreUdpHolePunchRuntime<H, P>>,
+    transport_sink: Arc<CoreUdpHolePunchTransportSink<H, P>>,
 }
 
 impl<H, P> CoreUdpHolePunchService<H, P>
@@ -169,12 +174,14 @@ where
         Self {
             server: UdpHolePunchRpcEndpoint::new(
                 stun_info,
-                transport_sink,
+                transport_sink.clone(),
                 sym_punch_lock,
-                runtime,
+                runtime.clone(),
             ),
             client,
             peer_source,
+            runtime,
+            transport_sink,
         }
     }
 
@@ -192,6 +199,40 @@ where
             .register_rpc_service(UdpHolePunchRpcServer::new(Arc::downgrade(&self.server)));
         self.client.run_as_client();
         Ok(())
+    }
+
+    /// Punch at an address another person carried over, with no signalling.
+    ///
+    /// Separate from `start` and from the client loop on purpose: those find
+    /// peers by asking RPC where they are, which is the one thing unavailable
+    /// when a long code is the only channel. Here the address is taken as
+    /// given, both sides send during the same window, and the socket that
+    /// sends is the one that connects.
+    /// Returns whether a link came up. A failed punch is reported as `false`
+    /// rather than swallowed: the whole risk of this path is that it silently
+    /// does nothing, and a caller that cannot tell a miss from a hit will tell
+    /// the user the wrong thing.
+    pub(crate) async fn punch_long_code(
+        &self,
+        peer: std::net::SocketAddrV4,
+        window: (i64, i64),
+    ) -> anyhow::Result<bool> {
+        let punched = crate::connectivity::hole_punch::udp::punch_to_addr(
+            self.runtime.clone(),
+            peer,
+            window,
+        )
+        .await?;
+
+        let Some(socket) = punched else {
+            return Ok(false);
+        };
+
+        let (connected, requested_url) = socket.into_connected();
+        self.transport_sink
+            .add_client_transport(connected, requested_url)
+            .await?;
+        Ok(true)
     }
 
     pub(crate) async fn stop(&self) {

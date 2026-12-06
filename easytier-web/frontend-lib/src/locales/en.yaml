@@ -122,6 +122,13 @@ home:
   long_code_absolute_toggle: "Use a clock time (recommended; a slow copy is fine)"
   long_code_absolute_hint: "Pick a time on your own phone and both sides send at that moment. Leave enough time for the other side to copy it."
   long_code_bad_time: "That is not a time; pick one again"
+  long_code_instance: "Which network sends"
+  long_code_instance_ph: "Network instance id"
+  long_code_instance_hint: "Packets must come from a running network; use the instance id shown in advanced settings."
+  long_code_punch: "Punch now"
+  long_code_punching: "Punching, waiting out the window…"
+  long_code_punched: "Punch packets sent. Check the peer table to see whether it connected; a miss usually means the other side was not sending at the same instant, or the NAT refused."
+  long_code_punch_failed: "The window closed without a link. Check that the other side was punching at the same instant; if both NATs refuse, use a shared node."
   long_code_entry: "Long code (no server)"
   long_code_back: Back
   long_code_intro: "A long code involves no server at all: this device compresses its address and an agreed instant into a piece of text you send however you like, and both sides send packets at that moment. When no shared node is reachable, this is the only way through."

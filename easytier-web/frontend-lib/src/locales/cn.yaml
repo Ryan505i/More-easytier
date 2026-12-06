@@ -122,6 +122,13 @@ home:
   long_code_absolute_toggle: 用绝对时刻（推荐，粘贴慢也没关系）
   long_code_absolute_hint: 填你手机上的时间，双方都在这个时刻发包。留足时间让对方复制，但超过 5 分钟的码会被拒绝。
   long_code_bad_time: 时间格式不对，请重新选一个时刻
+  long_code_instance: 用哪个网络发起
+  long_code_instance_ph: 网络实例 ID
+  long_code_instance_hint: 打洞包必须从正在运行的网络发出，填高级设置里那个实例 ID。
+  long_code_punch: 开始打洞
+  long_code_punching: 打洞中，等窗口结束…
+  long_code_punched: 已发出打洞包。连上没有看对端表；没连上通常是对方没在同一时刻打洞，或者 NAT 不放行。
+  long_code_punch_failed: 窗口内没打通。确认对方也在同一时刻打洞，或双方 NAT 都不放行时改用共享节点。
   long_code_entry: 长码（不依赖服务器）
   long_code_back: 返回
   long_code_intro: 长码不经过任何服务器：你把自己的地址和约定时刻编成一段文字，用任何方式发给对方，双方到点同时发包。共享节点都连不上时，这是唯一的路。

@@ -108,6 +108,7 @@ declare global {
   const pickSharedNodes: typeof import('./composables/shared_nodes')['pickSharedNodes']
   const prepareVpnService: typeof import('./composables/mobile_vpn')['prepareVpnService']
   const provide: typeof import('vue')['provide']
+  const punchLongCode: typeof import('./composables/long_code')['punchLongCode']
   const reactive: typeof import('vue')['reactive']
   const readLongCode: typeof import('./composables/long_code')['readLongCode']
   const readonly: typeof import('vue')['readonly']
@@ -276,6 +277,7 @@ declare module 'vue' {
     readonly pickSharedNodes: UnwrapRef<typeof import('./composables/shared_nodes')['pickSharedNodes']>
     readonly prepareVpnService: UnwrapRef<typeof import('./composables/mobile_vpn')['prepareVpnService']>
     readonly provide: UnwrapRef<typeof import('vue')['provide']>
+    readonly punchLongCode: UnwrapRef<typeof import('./composables/long_code')['punchLongCode']>
     readonly reactive: UnwrapRef<typeof import('vue')['reactive']>
     readonly readLongCode: UnwrapRef<typeof import('./composables/long_code')['readLongCode']>
     readonly readonly: UnwrapRef<typeof import('vue')['readonly']>

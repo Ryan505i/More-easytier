@@ -160,7 +160,7 @@ where
     Ok(None)
 }
 
-async fn send_from_local<S>(
+pub(super) async fn send_from_local<S>(
     socket: &S,
     punch_packet: &[u8],
     remote_mapped_addr: SocketAddr,
