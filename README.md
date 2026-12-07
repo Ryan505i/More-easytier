@@ -1,12 +1,21 @@
 # EasyTier
 
-[![Github release](https://img.shields.io/github/v/tag/EasyTier/EasyTier)](https://github.com/EasyTier/EasyTier/releases)
-[![GitHub](https://img.shields.io/github/license/EasyTier/EasyTier)](https://github.com/EasyTier/EasyTier/blob/main/LICENSE)
-[![GitHub last commit](https://img.shields.io/github/last-commit/EasyTier/EasyTier)](https://github.com/EasyTier/EasyTier/commits/main)
-[![GitHub issues](https://img.shields.io/github/issues/EasyTier/EasyTier)](https://github.com/EasyTier/EasyTier/issues)
-[![GitHub Core Actions](https://github.com/EasyTier/EasyTier/actions/workflows/core.yml/badge.svg)](https://github.com/EasyTier/EasyTier/actions/workflows/core.yml)
-[![GitHub GUI Actions](https://github.com/EasyTier/EasyTier/actions/workflows/gui.yml/badge.svg)](https://github.com/EasyTier/EasyTier/actions/workflows/gui.yml)
-[![GitHub Test Actions](https://github.com/EasyTier/EasyTier/actions/workflows/test.yml/badge.svg)](https://github.com/EasyTier/EasyTier/actions/workflows/test.yml)
+> **This is a fork.** Upstream is [EasyTier/EasyTier](https://github.com/EasyTier/EasyTier); everything here
+> builds on it. What is different, why, and what is still unverified is written up in
+> **[docs/CHANGES.md](docs/CHANGES.md)** — read that before assuming behaviour matches upstream.
+>
+> Ready to install: **[Windows x64 (.exe)](https://github.com/Ryan505i/More-easytier/releases/download/v2.7.1-mod1/easytier-gui_2.7.1_x64-setup.exe)**
+> · **[Android arm64 (.apk)](https://github.com/Ryan505i/More-easytier/releases/download/v2.7.1-mod1/easytier-gui-arm64-android.apk)**
+> · [All releases](https://github.com/Ryan505i/More-easytier/releases)
+
+
+[![Github release](https://img.shields.io/github/v/tag/Ryan505i/More-easytier)](https://github.com/Ryan505i/More-easytier/releases)
+[![GitHub](https://img.shields.io/github/license/Ryan505i/More-easytier)](https://github.com/Ryan505i/More-easytier/blob/main/LICENSE)
+[![GitHub last commit](https://img.shields.io/github/last-commit/Ryan505i/More-easytier)](https://github.com/Ryan505i/More-easytier/commits/main)
+[![GitHub issues](https://img.shields.io/github/issues/Ryan505i/More-easytier)](https://github.com/Ryan505i/More-easytier/issues)
+[![GitHub Core Actions](https://github.com/Ryan505i/More-easytier/actions/workflows/core.yml/badge.svg)](https://github.com/Ryan505i/More-easytier/actions/workflows/core.yml)
+[![Windows EXE build](https://github.com/Ryan505i/More-easytier/actions/workflows/windows-exe.yml/badge.svg)](https://github.com/Ryan505i/More-easytier/actions/workflows/windows-exe.yml)
+[![GitHub Test Actions](https://github.com/Ryan505i/More-easytier/actions/workflows/test.yml/badge.svg)](https://github.com/Ryan505i/More-easytier/actions/workflows/test.yml)
 [<img src="https://devin.ai/assets/askdeepwiki.png" alt="Ask DeepWiki" height="20"/>](https://deepwiki.com/EasyTier/EasyTier)
 
 [简体中文](/README_CN.md) | [English](/README.md)
@@ -18,7 +27,7 @@
 <img src="assets/running-page.png" width="300" alt="running page">
 </p>
 
-📚 **[Full Documentation](https://easytier.cn/en/)** | 🖥️ **[Web Console](https://easytier.cn/web)** | 📝 **[Download Releases](https://github.com/EasyTier/EasyTier/releases)** | **[Nightly](https://github.com/EasyTier/EasyTier/releases/tag/nightly)** | 🧩 **[Third Party Tools](https://easytier.cn/en/guide/installation_gui.html#third-party-graphical-interfaces)** | ❤️ **[Sponsor](#sponsor)**
+📚 **[Full Documentation](https://easytier.cn/en/)** | 🖥️ **[Web Console](https://easytier.cn/web)** | 📝 **[Download Releases](https://github.com/Ryan505i/More-easytier/releases)** | 🧩 **[Third Party Tools](https://easytier.cn/en/guide/installation_gui.html#third-party-graphical-interfaces)** | ❤️ **[Sponsor](#sponsor)**
 
 ## Features
 
@@ -48,7 +57,27 @@
 
 Choose the installation method that best suits your needs:
 
-Linux (Recommended):
+**This fork ships GUI installers only.** The upstream install scripts, Homebrew cask and
+`cargo install` below all fetch upstream code, which does **not** contain the changes described in
+[docs/CHANGES.md](docs/CHANGES.md). Use them only if you deliberately want stock EasyTier.
+
+Windows:
+1. Download [easytier-gui_2.7.1_x64-setup.exe](https://github.com/Ryan505i/More-easytier/releases/download/v2.7.1-mod1/easytier-gui_2.7.1_x64-setup.exe)
+2. Run it. The package is unsigned, so Windows will warn about an unknown publisher.
+
+Android (arm64):
+1. Download [easytier-gui-arm64-android.apk](https://github.com/Ryan505i/More-easytier/releases/download/v2.7.1-mod1/easytier-gui-arm64-android.apk)
+2. Allow installation from unknown sources for your browser or file manager, then open the file.
+
+Build from this repository (Linux, for the core and CLI):
+```bash
+git clone https://github.com/Ryan505i/More-easytier.git
+cd More-easytier && cargo build --release -p easytier -p easytier-core
+```
+
+Upstream install methods, kept for reference — **these install stock EasyTier, without this fork's changes**:
+
+Linux (Recommended upstream):
 ```bash
 curl -fsSL "https://github.com/EasyTier/EasyTier/blob/main/script/install.sh?raw=true" | sudo bash -s install
 ```
@@ -59,12 +88,12 @@ brew tap brewforge/chinese
 brew install --cask easytier-gui
 ```
 
-Windows (Recommended, run with administrator privileges):
+Windows (run with administrator privileges):
 ```powershell
 irm "https://github.com/EasyTier/EasyTier/blob/main/script/install.ps1?raw=true" | iex
 ```
 
-Install via cargo (Latest development version): 
+Install via cargo (upstream development version):
 ```bash
 cargo install --git https://github.com/EasyTier/EasyTier.git easytier
 ```
@@ -76,7 +105,7 @@ cargo binstall --git https://github.com/EasyTier/EasyTier.git --version 2.6.4 ea
 
 This installs `easytier-core` and `easytier-cli` using the repository's metadata, independently of crates.io publication. On Windows, also copy the DLL and driver files from the matching release ZIP beside the installed binaries; binstall only installs executables.
 
-[Install pre-built binary](https://github.com/EasyTier/EasyTier/releases) (Recommended, All platforms supported)
+[Install pre-built binary](https://github.com/Ryan505i/More-easytier/releases) (Recommended, All platforms supported)
 
 For a smaller executable, try [easytier-mini](https://github.com/EasyTier/easytier-mini), which supports basic TCP/UDP networking. See its documentation for supported features and usage.
 
@@ -307,7 +336,7 @@ sudo easytier-core --network-name mysharednode --network-secret mysharednode
 
 ## License
 
-EasyTier is released under the [LGPL-3.0](https://github.com/EasyTier/EasyTier/blob/main/LICENSE).
+EasyTier is released under the [LGPL-3.0](https://github.com/Ryan505i/More-easytier/blob/main/LICENSE).
 
 ## Responsible Use
 

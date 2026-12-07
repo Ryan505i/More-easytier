@@ -1,12 +1,21 @@
 # EasyTier
 
-[![Github release](https://img.shields.io/github/v/tag/EasyTier/EasyTier)](https://github.com/EasyTier/EasyTier/releases)
-[![GitHub](https://img.shields.io/github/license/EasyTier/EasyTier)](https://github.com/EasyTier/EasyTier/blob/main/LICENSE)
-[![GitHub last commit](https://img.shields.io/github/last-commit/EasyTier/EasyTier)](https://github.com/EasyTier/EasyTier/commits/main)
-[![GitHub issues](https://img.shields.io/github/issues/EasyTier/EasyTier)](https://github.com/EasyTier/EasyTier/issues)
-[![GitHub Core Actions](https://github.com/EasyTier/EasyTier/actions/workflows/core.yml/badge.svg)](https://github.com/EasyTier/EasyTier/actions/workflows/core.yml)
-[![GitHub GUI Actions](https://github.com/EasyTier/EasyTier/actions/workflows/gui.yml/badge.svg)](https://github.com/EasyTier/EasyTier/actions/workflows/gui.yml)
-[![GitHub Test Actions](https://github.com/EasyTier/EasyTier/actions/workflows/test.yml/badge.svg)](https://github.com/EasyTier/EasyTier/actions/workflows/test.yml)
+> **这是一个 fork。** 上游是 [EasyTier/EasyTier](https://github.com/EasyTier/EasyTier)，本项目在其之上构建。
+> 改了什么、为什么改、哪些还没验证，都写在 **[docs/CHANGES.md](docs/CHANGES.md)** 里——
+> 请先读它，再默认行为与上游一致。
+>
+> 直接安装：**[Windows x64 (.exe)](https://github.com/Ryan505i/More-easytier/releases/download/v2.7.1-mod1/easytier-gui_2.7.1_x64-setup.exe)**
+> · **[Android arm64 (.apk)](https://github.com/Ryan505i/More-easytier/releases/download/v2.7.1-mod1/easytier-gui-arm64-android.apk)**
+> · [全部发布](https://github.com/Ryan505i/More-easytier/releases)
+
+
+[![Github release](https://img.shields.io/github/v/tag/Ryan505i/More-easytier)](https://github.com/Ryan505i/More-easytier/releases)
+[![GitHub](https://img.shields.io/github/license/Ryan505i/More-easytier)](https://github.com/Ryan505i/More-easytier/blob/main/LICENSE)
+[![GitHub last commit](https://img.shields.io/github/last-commit/Ryan505i/More-easytier)](https://github.com/Ryan505i/More-easytier/commits/main)
+[![GitHub issues](https://img.shields.io/github/issues/Ryan505i/More-easytier)](https://github.com/Ryan505i/More-easytier/issues)
+[![GitHub Core Actions](https://github.com/Ryan505i/More-easytier/actions/workflows/core.yml/badge.svg)](https://github.com/Ryan505i/More-easytier/actions/workflows/core.yml)
+[![Windows EXE build](https://github.com/Ryan505i/More-easytier/actions/workflows/windows-exe.yml/badge.svg)](https://github.com/Ryan505i/More-easytier/actions/workflows/windows-exe.yml)
+[![GitHub Test Actions](https://github.com/Ryan505i/More-easytier/actions/workflows/test.yml/badge.svg)](https://github.com/Ryan505i/More-easytier/actions/workflows/test.yml)
 [<img src="https://devin.ai/assets/askdeepwiki.png" alt="Ask DeepWiki" height="20"/>](https://deepwiki.com/EasyTier/EasyTier)
 
 [简体中文](/README_CN.md) | [English](/README.md)
@@ -18,7 +27,7 @@
 <img src="assets/running-page.png" width="300" alt="运行页面">
 </p>
 
-📚 **[完整文档](https://easytier.cn)** | 🖥️ **[Web 控制台](https://easytier.cn/web)** | 📝 **[下载发布版本](https://github.com/EasyTier/EasyTier/releases)** | **[Nightly](https://github.com/EasyTier/EasyTier/releases/tag/nightly)** | 🧩 **[第三方工具](https://easytier.cn/guide/installation_gui.html#%E7%AC%AC%E4%B8%89%E6%96%B9%E5%9B%BE%E5%BD%A2%E7%95%8C%E9%9D%A2)** | ❤️ **[赞助](#赞助)**
+📚 **[完整文档](https://easytier.cn)** | 🖥️ **[Web 控制台](https://easytier.cn/web)** | 📝 **[下载发布版本](https://github.com/Ryan505i/More-easytier/releases)** | 🧩 **[第三方工具](https://easytier.cn/guide/installation_gui.html#%E7%AC%AC%E4%B8%89%E6%96%B9%E5%9B%BE%E5%BD%A2%E7%95%8C%E9%9D%A2)** | ❤️ **[赞助](#赞助)**
 
 ## 特性
 
@@ -46,9 +55,27 @@
 
 ### 📥 安装
 
-选择最适合您需求的安装方式：
+**本 fork 只提供 GUI 安装包。** 下面的上游安装脚本、Homebrew cask 和 `cargo install`
+装的全部是**上游代码，不包含** [docs/CHANGES.md](docs/CHANGES.md) 里描述的改动。
+只有当你确实想要原版 EasyTier 时才用它们。
 
-Linux（推荐）：
+Windows：
+1. 下载 [easytier-gui_2.7.1_x64-setup.exe](https://github.com/Ryan505i/More-easytier/releases/download/v2.7.1-mod1/easytier-gui_2.7.1_x64-setup.exe)
+2. 直接运行。安装包**未签名**，Windows 会提示"未知发布者"，属正常现象。
+
+Android（arm64）：
+1. 下载 [easytier-gui-arm64-android.apk](https://github.com/Ryan505i/More-easytier/releases/download/v2.7.1-mod1/easytier-gui-arm64-android.apk)
+2. 在浏览器或文件管理器里允许"安装未知应用"，然后打开安装。
+
+从本仓库自行构建（Linux，内核与命令行）：
+```bash
+git clone https://github.com/Ryan505i/More-easytier.git
+cd More-easytier && cargo build --release -p easytier -p easytier-core
+```
+
+以下为上游安装方式，仅供对照 —— **装的是原版 EasyTier，不含本仓库改动**：
+
+Linux（上游推荐）：
 ```bash
 curl -fsSL "https://github.com/EasyTier/EasyTier/blob/main/script/install.sh?raw=true" | sudo bash -s install
 ```
@@ -59,12 +86,12 @@ brew tap brewforge/chinese
 brew install --cask easytier-gui
 ```
 
-Windows（推荐，请以管理员权限运行）：
+Windows（请以管理员权限运行）：
 ```powershell
 irm "https://github.com/EasyTier/EasyTier/blob/main/script/install.ps1?raw=true" | iex
 ```
 
-通过 cargo 安装（最新开发版本）：
+通过 cargo 安装（上游开发版本）：
 ```bash
 cargo install --git https://github.com/EasyTier/EasyTier.git easytier
 ```
@@ -76,7 +103,7 @@ cargo binstall --git https://github.com/EasyTier/EasyTier.git --version 2.6.4 ea
 
 此方式使用仓库中的 metadata 安装 `easytier-core` 和 `easytier-cli`，不依赖 crates.io 发布。在 Windows 上，还需将对应 release ZIP 中的 DLL 和驱动文件复制到安装后的程序旁；binstall 只安装可执行文件。
 
-[下载预编译文件](https://github.com/EasyTier/EasyTier/releases)（推荐，支持所有平台）
+[下载预编译文件](https://github.com/Ryan505i/More-easytier/releases)（推荐，支持所有平台）
 
 需要更小的可执行文件，可使用 [easytier-mini](https://github.com/EasyTier/easytier-mini)：支持基础 TCP/UDP 组网，功能范围与使用方式见其文档。
 
@@ -306,7 +333,7 @@ sudo easytier-core --network-name mysharednode --network-secret mysharednode
 
 ## 许可证
 
-EasyTier 在 [LGPL-3.0](https://github.com/EasyTier/EasyTier/blob/main/LICENSE) 许可下发布。
+EasyTier 在 [LGPL-3.0](https://github.com/Ryan505i/More-easytier/blob/main/LICENSE) 许可下发布。
 
 ## 使用规范
 
