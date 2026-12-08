@@ -133,6 +133,11 @@ home:
   long_code_probe_none: 没有运行中的网络，先建一个网络再回来
   long_code_probe_pending: 已找到网络，但还没探测到公网地址，等几秒再点一次
   long_code_probe_failed: 探测失败，可以手动填写
+  long_code_use_secret: 用网络密码签名
+  long_code_secret_ph: 双方约定的密码
+  long_code_secret_hint: 签名后只有知道这个密码的人才能生成和解读你的码。
+  long_code_no_secret_hint: 不签名：谁拿到这段文字都能读懂你的地址和时刻。双方在场边聊边发时可以这样。
+  long_code_instance_found: 已自动选中正在运行的网络，无需手动填写。
   long_code_entry: 长码（不依赖服务器）
   long_code_back: 返回
   long_code_intro: 长码不经过任何服务器：你把自己的地址和约定时刻编成一段文字，用任何方式发给对方，双方到点同时发包。共享节点都连不上时，这是唯一的路。

@@ -113,6 +113,7 @@ declare global {
   const prepareVpnService: typeof import('./composables/mobile_vpn')['prepareVpnService']
   const probeBestEndpoint: typeof import('./composables/own_endpoint')['probeBestEndpoint']
   const probeOwnEndpoint: typeof import('./composables/own_endpoint')['probeOwnEndpoint']
+  const probePublicAddr: typeof import('./composables/long_code')['probePublicAddr']
   const provide: typeof import('vue')['provide']
   const punchLongCode: typeof import('./composables/long_code')['punchLongCode']
   const reactive: typeof import('vue')['reactive']
@@ -288,6 +289,7 @@ declare module 'vue' {
     readonly prepareVpnService: UnwrapRef<typeof import('./composables/mobile_vpn')['prepareVpnService']>
     readonly probeBestEndpoint: UnwrapRef<typeof import('./composables/own_endpoint')['probeBestEndpoint']>
     readonly probeOwnEndpoint: UnwrapRef<typeof import('./composables/own_endpoint')['probeOwnEndpoint']>
+    readonly probePublicAddr: UnwrapRef<typeof import('./composables/long_code')['probePublicAddr']>
     readonly provide: UnwrapRef<typeof import('vue')['provide']>
     readonly punchLongCode: UnwrapRef<typeof import('./composables/long_code')['punchLongCode']>
     readonly reactive: UnwrapRef<typeof import('vue')['reactive']>

@@ -133,6 +133,11 @@ home:
   long_code_probe_none: "No network is running; create one first"
   long_code_probe_pending: "Network found, but the public address has not been detected yet; try again in a few seconds"
   long_code_probe_failed: "Detection failed; the field can be filled in by hand"
+  long_code_use_secret: "Sign with a network secret"
+  long_code_secret_ph: "The secret both sides share"
+  long_code_secret_hint: "Signed: only someone who knows this secret can make or read your code."
+  long_code_no_secret_hint: "Unsigned: anyone holding this text can read your address and instant. Fine when you are handing it over while talking."
+  long_code_instance_found: "A running network was selected automatically; nothing to fill in."
   long_code_entry: "Long code (no server)"
   long_code_back: Back
   long_code_intro: "A long code involves no server at all: this device compresses its address and an agreed instant into a piece of text you send however you like, and both sides send packets at that moment. When no shared node is reachable, this is the only way through."

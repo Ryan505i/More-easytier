@@ -91,6 +91,15 @@ export function readLongCode(code: string, secret: string): Promise<LongCodeFact
   return invoke('read_long_code', { code, secret })
 }
 
+/// Ask a STUN server where this device is reachable, with no network running.
+///
+/// A code has to be makeable before any network exists -- that is the whole
+/// point of carrying an address by hand -- so the probe cannot depend on a
+/// running instance. Returns `undefined` when no server answered.
+export function probePublicAddr(): Promise<string | undefined | null> {
+  return invoke<string | undefined | null>('probe_public_addr')
+}
+
 /// Punch at the address in a peer's code, on a running network instance.
 ///
 /// Separate from reading a code: reading only reports what the code says, while

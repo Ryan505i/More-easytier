@@ -712,6 +712,48 @@ fn make_long_code(
     })
 }
 
+/// Where this device is reachable from outside, probed without any network.
+///
+/// The guided card could answer this only from a running instance, which forced
+/// people to create a network before they could make a code -- the wrong way
+/// round, since the code exists to let two devices meet before either has a
+/// working network. A STUN probe needs no instance: it asks a public server what
+/// address it saw, which is all a code needs.
+///
+/// Waits for a real answer rather than returning the moment the call starts: the
+/// probe is asynchronous, and an empty address is what makes the caller ask a
+/// person to type their own IP.
+#[tauri::command]
+async fn probe_public_addr() -> Result<Option<String>, String> {
+    use easytier::common::stun::runtime_stun_info_collector;
+    use easytier_core::connectivity::stun::StunInfoProvider as _;
+
+    let collector = runtime_stun_info_collector(Default::default());
+
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
+    loop {
+        let info = collector.get_stun_info();
+        if let Some(addr) = info.public_ip.iter().find_map(|text| text.parse::<std::net::IpAddr>().ok()) {
+            // A private or loopback answer means the probe reached a server
+            // through a local mirror, not that this host is reachable there.
+            if !addr.is_loopback() && !addr.is_unspecified() {
+                if let std::net::IpAddr::V4(v4) = addr {
+                    if !v4.is_private() {
+                        return Ok(Some(v4.to_string()));
+                    }
+                }
+                else {
+                    return Ok(Some(addr.to_string()));
+                }
+            }
+        }
+        if std::time::Instant::now() >= deadline {
+            return Ok(None);
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(250)).await;
+    }
+}
+
 /// Punch at the address in a peer's long code.
 ///
 /// This is the one connection path that never asks anybody where the peer is:
@@ -1215,6 +1257,7 @@ pub fn run_gui() -> std::process::ExitCode {
             update_user_tray,
             make_long_code,
             read_long_code,
+            probe_public_addr,
             punch_long_code,
         ])
         .on_window_event(|_win, event| match event {
