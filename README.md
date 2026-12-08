@@ -27,7 +27,7 @@
 <img src="assets/running-page.png" width="300" alt="running page">
 </p>
 
-📚 **[Full Documentation](https://easytier.cn/en/)** | 🖥️ **[Web Console](https://easytier.cn/web)** | 📝 **[Download Releases](https://github.com/Ryan505i/More-easytier/releases)** | 🧩 **[Third Party Tools](https://easytier.cn/en/guide/installation_gui.html#third-party-graphical-interfaces)** | ❤️ **[Sponsor](#sponsor)**
+📚 **[Full Documentation](https://easytier.cn/en/)** | 🖥️ **[Web Console](https://easytier.cn/web)** | 📝 **[Download Releases](https://github.com/Ryan505i/More-easytier/releases)** | 🧩 **[Third Party Tools](https://easytier.cn/en/guide/installation_gui.html#third-party-graphical-interfaces)** | ❤️ **[Sponsoring](#sponsoring-the-upstream-project)**
 
 ## Features
 
@@ -370,9 +370,12 @@ We also thank [Linfeng Cloud (林枫云)](https://www.dkdun.cn/aff/RZGBFYSW) for
 </p>
 
 
-If you find EasyTier helpful, please consider sponsoring us. Software development and maintenance require a lot of time and effort, and your sponsorship will help us better maintain and improve EasyTier.
+### Supporting the upstream project
 
-<p align="center">
-<img src="assets/wechat.png" width="200">
-<img src="assets/alipay.png" width="200">
-</p>
+The donation codes that used to sit here belonged to the EasyTier upstream authors, not to this
+fork. They were removed, because sending money from this page would have paid someone who does not
+maintain these changes.
+
+If this fork is useful and you want to support the work it builds on, donate to the upstream
+project directly at [EasyTier/EasyTier](https://github.com/EasyTier/EasyTier). If you want to
+support this fork specifically, contact its maintainer: [Ryan505i](https://github.com/Ryan505i).

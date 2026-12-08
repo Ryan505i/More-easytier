@@ -27,7 +27,7 @@
 <img src="assets/running-page.png" width="300" alt="运行页面">
 </p>
 
-📚 **[完整文档](https://easytier.cn)** | 🖥️ **[Web 控制台](https://easytier.cn/web)** | 📝 **[下载发布版本](https://github.com/Ryan505i/More-easytier/releases)** | 🧩 **[第三方工具](https://easytier.cn/guide/installation_gui.html#%E7%AC%AC%E4%B8%89%E6%96%B9%E5%9B%BE%E5%BD%A2%E7%95%8C%E9%9D%A2)** | ❤️ **[赞助](#赞助)**
+📚 **[完整文档](https://easytier.cn)** | 🖥️ **[Web 控制台](https://easytier.cn/web)** | 📝 **[下载发布版本](https://github.com/Ryan505i/More-easytier/releases)** | 🧩 **[第三方工具](https://easytier.cn/guide/installation_gui.html#%E7%AC%AC%E4%B8%89%E6%96%B9%E5%9B%BE%E5%BD%A2%E7%95%8C%E9%9D%A2)** | ❤️ **[关于赞助](#关于赞助)**
 
 ## 特性
 
@@ -364,9 +364,11 @@ EasyTier 在 [LGPL-3.0](https://github.com/Ryan505i/More-easytier/blob/main/LICE
 </a>
 </p>
 
-如果您觉得 EasyTier 有帮助，请考虑赞助我们。软件开发和维护需要大量的时间和精力，您的赞助将帮助我们更好地维护和改进 EasyTier。
+### 关于赞助
 
-<p align="center">
-<img src="assets/wechat.png" width="200">
-<img src="assets/alipay.png" width="200">
-</p>
+这里的收款码原本属于 EasyTier 上游作者，不属于本 fork，已移除——从这个页面打款会付给
+并未参与这些改动的人。
+
+如果你觉得本 fork 有用、想支持它所基于的上游项目，请直接捐给
+[EasyTier/EasyTier](https://github.com/EasyTier/EasyTier)；
+如果想支持本 fork 本身，请联系维护者 [Ryan505i](https://github.com/Ryan505i)。
