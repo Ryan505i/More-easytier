@@ -138,6 +138,12 @@ home:
   long_code_secret_hint: 签名后只有知道这个密码的人才能生成和解读你的码。
   long_code_no_secret_hint: 不签名：谁拿到这段文字都能读懂你的地址和时刻。双方在场边聊边发时可以这样。
   long_code_instance_found: 已自动选中正在运行的网络，无需手动填写。
+  long_code_step_make: 我发码
+  long_code_step_reply: 对方回码
+  long_code_step_punch: 双方打洞
+  long_code_hint_make: 先生成你的码，发给朋友。这串文字告诉对方你的地址和约定时刻。
+  long_code_hint_reply: 让朋友也生成一个码发回给你，粘到下面。两边都有了对方的码，才可能在同一时刻互相打门。
+  long_code_hint_punch: 双方都拿到对方的码后，各自在这里点"开始打洞"，在约定时刻同时发包。
   long_code_entry: 长码（不依赖服务器）
   long_code_back: 返回
   long_code_intro: 长码不经过任何服务器：你把自己的地址和约定时刻编成一段文字，用任何方式发给对方，双方到点同时发包。共享节点都连不上时，这是唯一的路。

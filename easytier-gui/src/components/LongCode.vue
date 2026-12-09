@@ -42,8 +42,26 @@ const emit = defineEmits<{ (e: 'back'): void }>()
 
 const { t } = useI18n()
 
-type Mode = 'show' | 'parse'
-const mode = ref<Mode>('show')
+/// The exchange is three steps, numbered because the order matters: making a
+/// code, hearing back, then punching. Two flat tabs hid that both sides send one.
+const step = ref(1)
+
+const stepLabels = computed(() => [
+  t('home.long_code_step_make'),
+  t('home.long_code_step_reply'),
+  t('home.long_code_step_punch'),
+])
+
+const stepHint = computed(() => {
+  switch (step.value) {
+    case 1:
+      return t('home.long_code_hint_make')
+    case 2:
+      return t('home.long_code_hint_reply')
+    default:
+      return t('home.long_code_hint_punch')
+  }
+})
 
 /// Typed here, not borrowed from a network. Optional on purpose: a code without
 /// a signature is a plain address anyone can read, which is fine for a quick
@@ -63,11 +81,25 @@ const useAbsolute = ref(false)
 const absoluteAt = ref(localInputValue(Date.now() + DEFAULT_DELAY_SECS * 1000))
 
 const made = ref<LongCodeFacts | undefined>(undefined)
+const parsed = ref<LongCodeFacts | undefined>(undefined)
+
+/// Advance only when the previous step produced what the next one needs.
+function canAdvance(n: number): boolean {
+  if (n === 2)
+    return !!made.value
+  if (n === 3)
+    return !!parsed.value
+  return true
+}
+
+function goStep(n: number) {
+  if (n < step.value || canAdvance(n))
+    step.value = n
+}
 const pastedCode = ref('')
 const punching = ref(false)
 /// undefined until a punch has been attempted, so a first click is not an error.
 const punched = ref<boolean | undefined>(undefined)
-const parsed = ref<LongCodeFacts | undefined>(undefined)
 const busy = ref(false)
 const failure = ref('')
 const copied = ref('')
@@ -194,6 +226,7 @@ async function show() {
       when,
     })
     startTicker()
+    step.value = 2
   }
   catch (e: unknown) {
     failure.value = String(e)
@@ -211,6 +244,7 @@ async function parse() {
   try {
     parsed.value = await readLongCode(pastedCode.value.trim(), effectiveSecret.value)
     startTicker()
+    step.value = 3
   }
   catch (e: unknown) {
     failure.value = String(e)
@@ -276,19 +310,32 @@ const delayOptions = [60, 90, 120, 180]
       {{ t('home.long_code_intro') }}
     </p>
 
-    <div class="flex gap-2">
-      <Button
-        :label="t('home.long_code_tab_show')" icon="pi pi-qrcode" size="small"
-        :severity="mode === 'show' ? undefined : 'secondary'" @click="mode = 'show'"
-      />
-      <Button
-        :label="t('home.long_code_tab_parse')" icon="pi pi-sign-in" size="small"
-        :severity="mode === 'parse' ? undefined : 'secondary'" @click="mode = 'parse'"
-      />
+    <!-- The exchange has an order, so it is presented as one. Two flat tabs left
+         the user to work out that both sides must send a code; the second step
+         only makes sense after the first, and the third needs both. -->
+    <div class="flex flex-col gap-2">
+      <div class="flex items-center gap-1">
+        <span
+          v-for="(label, n) in stepLabels" :key="n" class="flex items-center gap-1"
+        >
+          <button
+            type="button"
+            class="px-2 py-1 rounded text-xs transition-colors cursor-pointer"
+            :class="step === n + 1
+              ? 'bg-primary text-primary-contrast font-medium'
+              : (step > n + 1 ? 'bg-green-100 text-green-700' : 'bg-surface-100 text-surface-400')"
+            @click="goStep(n + 1)"
+          >
+            {{ n + 1 }}. {{ label }}
+          </button>
+          <span v-if="n < stepLabels.length - 1" class="text-surface-300 text-xs">›</span>
+        </span>
+      </div>
+      <small class="text-xs text-surface-500">{{ stepHint }}</small>
     </div>
 
-    <!-- Making a code: this side says where it is and when to send. -->
-    <template v-if="mode === 'show'">
+    <!-- Step 1: this side says where it is and when to send. -->
+    <template v-if="step === 1">
       <!-- The secret is typed here rather than borrowed from a network that had
            to be created first. Turning it off makes an unsigned code: still a
            usable address and instant, just not proof of membership. -->
@@ -384,7 +431,7 @@ const delayOptions = [60, 90, 120, 180]
       </div>
     </template>
 
-    <!-- Reading one: the peer states where they are; this side only learns it. -->
+    <!-- Steps 2 and 3: the peer's code arrives, and both sides punch. -->
     <template v-else>
       <div class="flex flex-col gap-1">
         <label for="lc-paste">{{ t('home.long_code_paste') }}</label>

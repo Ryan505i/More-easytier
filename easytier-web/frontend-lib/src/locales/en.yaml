@@ -138,6 +138,12 @@ home:
   long_code_secret_hint: "Signed: only someone who knows this secret can make or read your code."
   long_code_no_secret_hint: "Unsigned: anyone holding this text can read your address and instant. Fine when you are handing it over while talking."
   long_code_instance_found: "A running network was selected automatically; nothing to fill in."
+  long_code_step_make: "I send mine"
+  long_code_step_reply: "They reply"
+  long_code_step_punch: "Both punch"
+  long_code_hint_make: "Make your code first and send it to the friend. It states your address and the instant to send at."
+  long_code_hint_reply: "Have the friend make one too and paste it below. Both need the other's code before either can knock at the same moment."
+  long_code_hint_punch: "With a code from each side, both press Punch here and send at the agreed instant."
   long_code_entry: "Long code (no server)"
   long_code_back: Back
   long_code_intro: "A long code involves no server at all: this device compresses its address and an agreed instant into a piece of text you send however you like, and both sides send packets at that moment. When no shared node is reachable, this is the only way through."
