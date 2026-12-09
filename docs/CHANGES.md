@@ -4,6 +4,9 @@
 为什么这么做、以及**哪些还没验证**。每条结论都标了依据，标「未验证」的请自己跑一遍再信。
 
 仓库：`https://github.com/Ryan505i/More-easytier`，默认分支 `main`。
+
+> 动态介绍页：[`docs/promo/long-code.html`](./promo/long-code.html)
+> （可直接在 GitHub 预览，或下载后用浏览器打开；九场自动播放）。
 全部改动集中在 `feat/holepunch-longcode` 分支，已快进合并进 `main`。
 
 ---

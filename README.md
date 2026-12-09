@@ -7,6 +7,8 @@
 > Ready to install: **[Windows x64 (.exe)](https://github.com/Ryan505i/More-easytier/releases/download/v2.7.1-mod1/easytier-gui_2.7.1_x64-setup.exe)**
 > · **[Android arm64 (.apk)](https://github.com/Ryan505i/More-easytier/releases/download/v2.7.1-mod1/easytier-gui-arm64-android.apk)**
 > · [All releases](https://github.com/Ryan505i/More-easytier/releases)
+>
+> **[▶ Watch the animated introduction (long code)](docs/promo/long-code.html)**
 
 
 [![Github release](https://img.shields.io/github/v/tag/Ryan505i/More-easytier)](https://github.com/Ryan505i/More-easytier/releases)

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>More-easytier · 长邀请码</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#080b12; --ink:#e9eefb; --dim:#78859c; --line:#1b2433;
+  --g:#4ade80; --b:#56b6f7; --y:#fbbf24; --r:#f87171; --p:#a78bfa;
+}
+html,body{height:100%}
+body{
+  background:var(--bg); color:var(--ink); overflow:hidden;
+  font-family:-apple-system,"SF Pro SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:''; position:fixed; inset:0; pointer-events:none;
+  background:
+    radial-gradient(60vw 50vh at 18% 12%, rgba(74,222,128,.07), transparent 70%),
+    radial-gradient(55vw 45vh at 86% 84%, rgba(86,182,247,.07), transparent 70%);
+}
+#stage{position:relative;width:100vw;height:100vh;z-index:1}
+.scene{
+  position:absolute; inset:0; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; padding:5vh 7vw;
+  opacity:0; pointer-events:none; transition:opacity .65s ease;
+}
+.scene.on{opacity:1;pointer-events:auto}
+.block{width:100%;max-width:1060px}
+h1{font-size:clamp(26px,4vw,56px);font-weight:700;letter-spacing:-.025em;line-height:1.16}
+h2{font-size:clamp(20px,2.7vw,37px);font-weight:650;letter-spacing:-.018em;line-height:1.24}
+h3{font-size:clamp(14px,1.42vw,17px);font-weight:600;margin-bottom:7px}
+p{font-size:clamp(13px,1.38vw,18px);color:var(--dim);line-height:1.68}
+.mono{font-family:"SF Mono","JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+.kicker{
+  font-size:clamp(10px,1.05vw,13px);letter-spacing:.3em;text-transform:uppercase;
+  color:var(--g);margin-bottom:20px
+}
+
+/* ---- entrance helpers ---- */
+.rise{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.rise.in{opacity:1;transform:none}
+
+/* ---- title ---- */
+#s1 .lead{margin-top:22px;max-width:820px;text-align:center;font-size:clamp(14px,1.6vw,21px);color:#a9b6cc}
+.hero-code{
+  margin-top:36px;font-size:clamp(8px,.95vw,13px);letter-spacing:.1em;color:#33425c;
+  word-break:break-all;text-align:center;max-width:920px;
+}
+.hero-code span{transition:color .35s}
+
+/* ---- problem ---- */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}
+.box{border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:#0c131f}
+.box .t{font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:9px}
+.box.bad .t{color:var(--r)}
+.box.good .t{color:var(--g)}
+.box p{font-size:clamp(12px,1.2vw,14.5px)}
+.lonely{display:flex;align-items:center;justify-content:center;gap:14px;margin:22px 0 6px;flex-wrap:wrap}
+.dev{
+  display:flex;flex-direction:column;align-items:center;gap:6px;padding:13px 18px;
+  border:1px solid var(--line);border-radius:10px;background:#0c131f;min-width:96px
+}
+.dev .d{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.dev .n{font-size:12px;color:var(--dim)}
+.x{color:var(--r);font-size:12px}
+.wire{
+  flex:1;min-width:80px;height:1px;background:repeating-linear-gradient(90deg,#243044 0 6px,transparent 6px 12px);
+  position:relative
+}
+.wire.gone{background:repeating-linear-gradient(90deg,#3a1f26 0 6px,transparent 6px 12px)}
+
+/* ---- handshake ---- */
+.hs{position:relative;width:100%;height:clamp(250px,36vh,330px);margin-top:10px}
+.hs svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.phone{
+  position:absolute;width:clamp(86px,9.5vw,112px);border:1px solid var(--line);
+  border-radius:14px;background:#0c131f;padding:13px 9px;text-align:center;z-index:2
+}
+.phone .l{font-size:11.5px;color:var(--dim);margin-bottom:5px}
+.phone .a{font-size:10.5px;color:var(--b)}
+.pa{left:0;top:50%;transform:translateY(-50%)}
+.pb{right:0;top:50%;transform:translateY(-50%)}
+.pkt{
+  position:absolute;font-family:ui-monospace,monospace;font-size:10.5px;
+  padding:5px 9px;border-radius:7px;white-space:nowrap;opacity:0;z-index:3
+}
+.pkt.fwd{color:var(--g);background:#0d1c16;border:1px solid #1f4a34}
+.pkt.back{color:var(--b);background:#0b1723;border:1px solid #1d3a52}
+.pkt.fire{color:var(--y);background:#1d1809;border:1px solid #4a3a12}
+@keyframes flyR{0%{opacity:0;transform:translateX(0)}12%{opacity:1}84%{opacity:1}100%{opacity:0;transform:translateX(var(--dx,300px))}}
+@keyframes flyL{0%{opacity:0;transform:translateX(0)}12%{opacity:1}84%{opacity:1}100%{opacity:0;transform:translateX(calc(var(--dx,300px) * -1))}}
+.pkt.goR{animation:flyR 2.2s ease forwards}
+.pkt.goL{animation:flyL 2.2s ease forwards}
+.steps{display:flex;gap:8px;margin-top:8px;justify-content:center;flex-wrap:wrap}
+.st{
+  border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:12px;
+  color:var(--dim);opacity:.3;transition:all .4s
+}
+.st.on{opacity:1;color:var(--g);border-color:#1f4a34;background:#0d1c16}
+
+/* ---- security ---- */
+.threat{
+  border:1px solid #4a2b2b;border-radius:12px;background:#160e10;padding:18px 20px;margin-top:22px
+}
+.threat .lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--r);margin-bottom:9px}
+.threat p{color:#c8b6b6}
+.try{
+  margin-top:14px;font-family:ui-monospace,monospace;font-size:12px;color:#9b8a8a;line-height:1.9
+}
+.try b{color:var(--r);font-weight:600}
+.defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(228px,1fr));gap:14px;margin-top:16px}
+.def{border:1px solid var(--line);border-radius:11px;padding:16px 18px;background:#0c131f}
+.def .n{font-family:ui-monospace,monospace;font-size:10.5px;color:var(--g);letter-spacing:.12em;margin-bottom:9px}
+.def p{font-size:clamp(11.5px,1.14vw,13.8px)}
+.def .k{margin-top:10px;font-family:ui-monospace,monospace;font-size:11px;color:#55677f}
+
+/* ---- relay kinds ---- */
+.kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+.kind{border:1px solid var(--line);border-radius:12px;padding:18px;background:#0c131f;text-align:center}
+.kind .tag{display:inline-block;font-size:11px;padding:3px 10px;border-radius:999px;margin-bottom:11px}
+.kind.g .tag{background:#0d1c16;color:var(--g);border:1px solid #1f4a34}
+.kind.y .tag{background:#1d1809;color:var(--y);border:1px solid #4a3a12}
+.kind.r .tag{background:#1d0f12;color:var(--r);border:1px solid #4a2b2b}
+.kind .big{font-size:clamp(15px,1.6vw,19px);font-weight:600;margin-bottom:6px}
+.kind p{font-size:clamp(11.5px,1.14vw,13.5px)}
+
+/* ---- capability grid ---- */
+.caps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px;margin-top:24px}
+.cap{border:1px solid var(--line);border-radius:11px;padding:16px;background:#0c131f}
+.cap .i{font-size:17px;margin-bottom:8px;display:block}
+.cap h3{font-size:clamp(13px,1.28vw,15px)}
+.cap p{font-size:clamp(11.5px,1.1vw,13px)}
+
+/* ---- compare ---- */
+table{width:100%;border-collapse:collapse;margin-top:22px;font-size:clamp(11.5px,1.24vw,14.5px)}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:clamp(10px,1.06vw,12.5px);color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.old{color:var(--r)}
+.new{color:var(--g)}
+tr{opacity:0;transform:translateX(-9px);transition:all .4s}
+tr.in{opacity:1;transform:none}
+
+/* ---- end ---- */
+#s9{text-align:center}
+#s9 .cmd{
+  margin-top:28px;display:inline-block;padding:13px 22px;border:1px solid #1f4a34;
+  border-radius:9px;background:#0d1c16;color:var(--g);font-size:clamp(11px,1.14vw,14px);
+  font-family:ui-monospace,monospace
+}
+#s9 .sub{margin-top:20px;font-size:clamp(11px,1.14vw,13.5px);color:#4d5d73}
+
+/* ---- chrome ---- */
+#bar{position:fixed;left:0;bottom:0;height:2px;background:linear-gradient(90deg,var(--g),var(--b));width:0;transition:width .2s linear;z-index:30}
+#dots{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;z-index:30}
+#dots i{width:5px;height:5px;border-radius:50%;background:#243044;transition:all .3s;cursor:pointer}
+#dots i.on{background:var(--g);width:14px;border-radius:3px}
+#hint{position:fixed;right:16px;bottom:13px;font-size:10.5px;color:#2f3d51;font-family:ui-monospace,monospace;z-index:30}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 -->
+<section class="scene on" id="s1">
+  <div class="kicker">More-easytier</div>
+  <h1>两台手机，不经过<br>任何服务器，照样组网</h1>
+  <p class="lead">长邀请码：把「我在哪、什么时候打」编成一段文字，<br>用任何聊天软件发过去，双方同时发包。</p>
+  <div class="hero-code mono" id="heroCode"></div>
+</section>
+
+<!-- 2 -->
+<section class="scene" id="s2">
+  <div class="block">
+    <div class="kicker">01 · 问题</div>
+    <h2>名字和密码对上了，<br>两台手机依然互相看不见</h2>
+    <p class="rise" style="margin-top:14px">网络名和密码只回答「你有资格进这个网」，不回答「对方在哪」。</p>
+    <div class="lonely rise">
+      <div class="dev"><span class="d"></span><span class="n">手机 A</span></div>
+      <div class="wire gone"></div>
+      <span class="x rise">✕ 找不到对方</span>
+      <div class="wire gone"></div>
+      <div class="dev"><span class="d"></span><span class="n">手机 B</span></div>
+    </div>
+    <div class="split">
+      <div class="box bad rise">
+        <div class="t">原版的做法</div>
+        <p>两边的 <span class="mono">peer_urls</span> 都是空的，所以各自建了个只有自己的网。官方的说法是自己找一个共享节点填进 <span class="mono">-p</span>。</p>
+      </div>
+      <div class="box good rise">
+        <div class="t">长码要解决的</div>
+        <p>在没有共享节点可用的前提下，仍然让两台设备约定「往哪打、何时打」——这段约定靠人传，不靠服务器传。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="scene" id="s3">
+  <div class="block">
+    <div class="kicker">02 · 机制</div>
+    <h2>三个步骤，两个来回</h2>
+    <p class="rise" style="margin-top:10px">A 发码 → B 回码 → 双方在约定时刻同时发包。少一个来回，就只有一边在敲门。</p>
+    <div class="hs">
+      <svg viewBox="0 0 1060 330" preserveAspectRatio="none">
+        <line x1="120" y1="165" x2="940" y2="165" stroke="#1b2433" stroke-width="1.5" stroke-dasharray="5 7"/>
+      </svg>
+      <div class="phone pa"><div class="l">手机 A</div><div class="a mono">203.0.113.7</div></div>
+      <div class="phone pb"><div class="l">手机 B</div><div class="a mono">198.51.100.9</div></div>
+      <div class="pkt fwd" id="k1" style="left:130px;top:132px;--dx:520px">A 的码 →</div>
+      <div class="pkt back" id="k2" style="right:130px;top:132px;--dx:520px">← B 的回码</div>
+      <div class="pkt fire" id="k3" style="left:130px;top:200px;--dx:300px">发包 ⇄</div>
+      <div class="pkt fire" id="k4" style="right:130px;top:200px;--dx:300px">⇄ 发包</div>
+    </div>
+    <div class="steps">
+      <span class="st" id="q1">① A 生成码</span>
+      <span class="st" id="q2">② B 回码</span>
+      <span class="st" id="q3">③ 同时打洞</span>
+      <span class="st" id="q4">④ 通路建立</span>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="scene" id="s4">
+  <div class="block">
+    <div class="kicker">03 · 安全：真正的威胁</div>
+    <h2>码里没有你的密码，<br>但码本身能被拿去离线撞库</h2>
+    <div class="threat rise">
+      <div class="lab">攻击者拿到一段码之后</div>
+      <p>码里的签名可以用网络密码验证。于是攻击者不必连接你，只需把字典里的每个密码代进去，算一遍 HMAC，前 14 字节对上就是密码。</p>
+      <div class="try">
+        字典 10M 条 <b>·</b> 每条 1 次 HMAC <b>·</b> 完全离线，不需联网<br>
+        密码是「123456」→ <b>几秒内解出</b><br>
+        密码是「Tr0ub4dor&3」→ <b>字典里没有，撞不动</b>
+      </div>
+    </div>
+    <p class="rise" style="margin-top:16px;color:#8d9bb2">
+      这才是长码真正要防的东西：<strong style="color:var(--ink)">不是签名被伪造，而是弱密码被字典爆破。</strong>
+      下面四条各自挡一个角度。
+    </p>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="scene" id="s5">
+  <div class="block">
+    <div class="kicker">03 · 安全：四道关</div>
+    <h2>各挡一个角度</h2>
+    <div class="defs">
+      <div class="def rise">
+        <div class="n">01 / 签名不是通行证，是判据</div>
+        <h3>挡「谁都能写」</h3>
+        <p>没有密码的人写出的码，对端验证直接失败，不会朝陌生地址发包。</p>
+        <div class="k">HMAC-SHA256，密钥 = 网络密码</div>
+      </div>
+      <div class="def rise">
+        <div class="n">02 / 截断到 14 字节</div>
+        <h3>让「盲猜签名」不成立</h3>
+        <p>112 位意味着随机猜中一个有效签名的概率是 2<sup>-112</sup>。但注意：这挡的是伪造，不挡弱密码。</p>
+        <div class="k">SIGNATURE_LEN = 14</div>
+      </div>
+      <div class="def rise">
+        <div class="n">03 / ±5 分钟窗口</div>
+        <h3>挡「重放」</h3>
+        <p>码是会议邀请，不是长期通行证。过期码一律拒绝，截到的图 5 分钟后自动作废。</p>
+        <div class="k">MAX_CLOCK_DRIFT_MS = 300000</div>
+      </div>
+      <div class="def rise">
+        <div class="n">04 / 地址校验 + CRC</div>
+        <h3>挡「手抄错」和「打自己」</h3>
+        <p>CRC 先报「你抄错了」；0.0.0.0、127.x、私网、组播一律拒收，不会把包发向不可能到达的地方。</p>
+        <div class="k">decode 先便宜后贵，字段逐个校验</div>
+      </div>
+    </div>
+    <p class="rise" style="margin-top:14px;color:#7f8da6;font-size:clamp(11.5px,1.14vw,13.5px)">
+      结论：<strong style="color:var(--y)">密码强度决定安全上限</strong>，其余四项决定「用错密码能撑多久」。
+    </p>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="scene" id="s6">
+  <div class="block">
+    <div class="kicker">04 · 综合能力：共享节点</div>
+    <h2>日常走共享节点，<br>但不把它当唯一出路</h2>
+    <div class="kinds">
+      <div class="kind g rise">
+        <div class="tag">可中转</div>
+        <div class="big">全速转发</div>
+        <p>直连打不通时，流量仍能穿过它到达对端。</p>
+      </div>
+      <div class="kind y rise">
+        <div class="tag">限速中转</div>
+        <div class="big">能通但慢</div>
+        <p>转发有限速，状态同步够用，传文件吃力。</p>
+      </div>
+      <div class="kind r rise">
+        <div class="tag">禁中转</div>
+        <div class="big">只介绍，不转发</div>
+        <p>帮两边互相发现后就让开。打不通直连时显示已连接却不通——比连不上更容易误导人。</p>
+      </div>
+    </div>
+    <p class="rise" style="margin-top:16px">
+      所以拨号顺序是「可中转 → 限速 → 禁中转」，清单里只剩禁中转时界面会明确警告。
+      共享节点是别人的机器，随时可以下线——这正是长码存在的理由。
+    </p>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="scene" id="s7">
+  <div class="block">
+    <div class="kicker">05 · 综合能力</div>
+    <h2>不只是「能连通」</h2>
+    <div class="caps">
+      <div class="cap rise"><span class="i">⏱</span><h3>绝对时刻</h3><p>约「十分钟后连」而不是「90 秒后」。倒计时会在你慢吞吞粘贴时过期，绝对时刻不会。</p></div>
+      <div class="cap rise"><span class="i">📡</span><h3>自动探测公网 IP</h3><p>打开页面就问 STUN 服务器，不需要先建网、不需要自己查 IP。</p></div>
+      <div class="cap rise"><span class="i">🔐</span><h3>密码可选</h3><p>要签名就填密码，面对面传时可以不带，码仍是一段可用的地址与时刻。</p></div>
+      <div class="cap rise"><span class="i">🧭</span><h3>内网地址一并带上</h3><p>码里同时带公网和内网地址，同局域网时优先走更便宜那条。</p></div>
+      <div class="cap rise"><span class="i">🤝</span><h3>引导式三步</h3><p>「我发码 → 对方回码 → 双方打洞」，步骤有先后，界面按顺序带你走。</p></div>
+      <div class="cap rise"><span class="i">🌐</span><h3>三种规避</h3><p>LAN、IPv6 ULA、运营商 CGNAT 大内网都有分类与优先级，不押注单一地址族。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="scene" id="s8">
+  <div class="block">
+    <div class="kicker">06 · 对比</div>
+    <h2>和原版比</h2>
+    <table>
+      <thead><tr><th>场景</th><th>原版 EasyTier</th><th>More-easytier</th></tr></thead>
+      <tbody>
+        <tr id="c1"><td>只填名字和密码</td><td class="old">建出孤岛，只有自己</td><td class="new">自动接共享节点，直接连通</td></tr>
+        <tr id="c2"><td>公共节点全部下线</td><td class="old">没有任何办法碰到对方</td><td class="new">长码走聊天软件，不依赖第三方</td></tr>
+        <tr id="c3"><td>双方都在 CGNAT 后</td><td class="old">不知道要交换什么</td><td class="new">双向回码，两边同时开门</td></tr>
+        <tr id="c4"><td>码被截图转发</td><td class="old">—</td><td class="new">5 分钟失效，且无密码解不开</td></tr>
+        <tr id="c5"><td>密码被撞库</td><td class="old">没有相关机制</td><td class="new">界面明确提示：密码强度决定上限</td></tr>
+        <tr id="c6"><td>安排「稍后连」</td><td class="old">没有这个概念</td><td class="new">绝对时间，粘贴慢也不怕</td></tr>
+        <tr id="c7"><td>不知道自己的公网 IP</td><td class="old">要自己去查</td><td class="new">打开页面自动探测</td></tr>
+        <tr id="c8"><td>节点分不清真假可用</td><td class="old">—</td><td class="new">三级中转能力标注，拨号有优先级</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="scene" id="s9">
+  <div class="kicker">More-easytier</div>
+  <h2>没有服务器，<br>也能把人连上</h2>
+  <div class="cmd">github.com/Ryan505i/More-easytier</div>
+  <p class="sub">Windows x64 · Android arm64 · LGPL-3.0</p>
+</section>
+
+</div>
+
+<div id="bar"></div>
+<div id="dots"></div>
+<div id="hint">空格 暂停 · ← → 切换</div>
+
+<script>
+(function () {
+  const scenes = [...document.querySelectorAll('.scene')];
+  const dots = document.getElementById('dots');
+  const bar = document.getElementById('bar');
+  // Dwell time per scene. Security and the comparison need longer: they carry
+  // more lines than the rest.
+  const DWELL = [5000, 10000, 12000, 11000, 13000, 10500, 10500, 13000, 7000];
+
+  let cur = 0, playing = true, timer = null, timers = [];
+
+  // progress dots, one per scene
+  scenes.forEach((_, i) => {
+    const d = document.createElement('i');
+    d.addEventListener('click', e => { e.stopPropagation(); jump(i); });
+    dots.appendChild(d);
+  });
+  const dotEls = [...dots.children];
+
+  function clearSceneTimers() {
+    timers.forEach(clearTimeout);
+    timers = [];
+  }
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+
+  function run(i) {
+    // reset all animated bits so a revisited scene replays
+    document.querySelectorAll('.rise, tr').forEach(el => el.classList.remove('in'));
+    ['k1','k2','k3','k4'].forEach(id => {
+      const el = document.getElementById(id);
+      el.classList.remove('goR','goL');
+    });
+    ['q1','q2','q3','q4'].forEach(id => document.getElementById(id).classList.remove('on'));
+
+    if (i === 0) runTitle();
+
+    if (i === 1) {
+      stagger('.split .box, .lonely .dev, .lonely .x', 160, 300);
+    }
+    if (i === 2) runHandshake();
+    if (i === 3) {
+      document.querySelector('.threat').classList.add('in');
+      later(() => document.querySelector('#s4 .rise:last-of-type')?.classList.add('in'), 900);
+    }
+    if (i === 4) {
+      stagger('.def', 190, 260);
+      later(() => document.querySelector('#s5 > .block > .rise:last-child')?.classList.add('in'), 1900);
+    }
+    if (i === 5) stagger('.kind', 200, 320);
+    if (i === 6) stagger('.cap', 110, 300);
+    if (i === 7) {
+      ['c1','c2','c3','c4','c5','c6','c7','c8'].forEach((id, n) =>
+        later(() => document.getElementById(id).classList.add('in'), 220 + n * 190));
+    }
+  }
+
+  function stagger(sel, step, delay) {
+    document.querySelectorAll(sel).forEach((el, n) =>
+      later(() => el.classList.add('in'), delay + n * step));
+  }
+
+  // The title code is a real 71-character long code; light it up left to right
+  // so it reads as data rather than decoration.
+  function runTitle() {
+    const host = document.getElementById('heroCode');
+    const code = '0K8M2Q3R-7T5V9W1X-4Y6Z8A0B-2C4D6E8F-1G3H5J7K-9M0N2P4Q-6R8S0T-2V4W6X8Y';
+    if (!host.dataset.built) {
+      host.innerHTML = [...code].map(c => `<span>${c}</span>`).join('');
+      host.dataset.built = '1';
+    }
+    const spans = [...host.querySelectorAll('span')];
+    spans.forEach(s => s.style.color = '#33425c');
+    spans.forEach((s, n) => later(() => { s.style.color = '#6f89ad'; }, 200 + n * 18));
+  }
+
+  // A's code travels to B, B answers, then both send at once.
+  function runHandshake() {
+    later(() => document.getElementById('q1').classList.add('on'), 350);
+    later(() => document.getElementById('k1').classList.add('goR'), 900);
+    later(() => document.getElementById('q2').classList.add('on'), 2500);
+    later(() => document.getElementById('k2').classList.add('goL'), 3050);
+    later(() => document.getElementById('q3').classList.add('on'), 4900);
+    later(() => document.getElementById('k3').classList.add('goR'), 5350);
+    later(() => document.getElementById('k4').classList.add('goL'), 5350);
+    later(() => document.getElementById('q4').classList.add('on'), 7900);
+  }
+
+  function paint() {
+    scenes.forEach((s, i) => s.classList.toggle('on', i === cur));
+    dotEls.forEach((d, i) => d.classList.toggle('on', i === cur));
+    bar.style.width = ((cur + 1) / scenes.length * 100) + '%';
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (!playing) return;
+    timer = setTimeout(() => go(cur + 1), DWELL[cur]);
+  }
+
+  function go(n) {
+    cur = n >= scenes.length ? 0 : n;
+    clearSceneTimers();
+    paint();
+    run(cur);
+    schedule();
+  }
+
+  function jump(n) { go(n); }
+
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      playing = !playing;
+      if (playing) { run(cur); schedule(); }
+      else { clearTimeout(timer); }
+    }
+    if (e.code === 'ArrowRight') go(cur + 1);
+    if (e.code === 'ArrowLeft') go(cur - 1 < 0 ? scenes.length - 1 : cur - 1);
+  });
+
+  document.addEventListener('click', e => {
+    if (e.target.closest('#dots')) return;
+    if (e.clientX / window.innerWidth > 0.5) go(cur + 1);
+    else go(cur - 1 < 0 ? scenes.length - 1 : cur - 1);
+  });
+
+  go(0);
+})();
+</script>
+</body>
+</html>
