@@ -15,9 +15,7 @@
 [![GitHub](https://img.shields.io/github/license/Ryan505i/More-easytier)](https://github.com/Ryan505i/More-easytier/blob/main/LICENSE)
 [![GitHub last commit](https://img.shields.io/github/last-commit/Ryan505i/More-easytier)](https://github.com/Ryan505i/More-easytier/commits/main)
 [![GitHub issues](https://img.shields.io/github/issues/Ryan505i/More-easytier)](https://github.com/Ryan505i/More-easytier/issues)
-[![GitHub Core Actions](https://github.com/Ryan505i/More-easytier/actions/workflows/core.yml/badge.svg)](https://github.com/Ryan505i/More-easytier/actions/workflows/core.yml)
 [![Windows EXE build](https://github.com/Ryan505i/More-easytier/actions/workflows/windows-exe.yml/badge.svg)](https://github.com/Ryan505i/More-easytier/actions/workflows/windows-exe.yml)
-[![GitHub Test Actions](https://github.com/Ryan505i/More-easytier/actions/workflows/test.yml/badge.svg)](https://github.com/Ryan505i/More-easytier/actions/workflows/test.yml)
 [<img src="https://devin.ai/assets/askdeepwiki.png" alt="Ask DeepWiki" height="20"/>](https://deepwiki.com/EasyTier/EasyTier)
 
 [简体中文](/README_CN.md) | [English](/README.md)
