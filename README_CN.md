@@ -8,7 +8,7 @@
 > · **[Android arm64 (.apk)](https://github.com/Ryan505i/More-easytier/releases/download/v2.7.1-mod1/easytier-gui-arm64-android.apk)**
 > · [全部发布](https://github.com/Ryan505i/More-easytier/releases)
 >
-> **[▶ 看动态介绍（长邀请码）](docs/promo/long-code.html)**
+> **[▶ 看动态介绍（长邀请码）](docs/promo/long-code.html)** · **[交接文档](docs/HANDOVER.md)**
 
 
 [![Github release](https://img.shields.io/github/v/tag/Ryan505i/More-easytier)](https://github.com/Ryan505i/More-easytier/releases)
